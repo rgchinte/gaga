@@ -99,7 +99,7 @@ button:hover{border-color:var(--gold)}
 .sheet label.f{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips button{min-height:40px}.chips button[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold)}
 .adds button span{font-size:14px}
-.tbtn{min-height:34px;padding:2px 0;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;border:0;background:none;border-radius:0;color:inherit;text-decoration:underline dotted;text-underline-offset:4px;white-space:nowrap}
+.tbtn{min-height:34px;padding:2px 0;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;border:0;background:none;border-radius:0;color:inherit;white-space:nowrap}
 .wheel{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;height:220px;margin:4px 0 10px;user-select:none}
 .wheel .col{height:220px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
 .wheel .col::-webkit-scrollbar{display:none}
@@ -109,7 +109,7 @@ button:hover{border-color:var(--gold)}
 .wheel.w3{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) minmax(0,.9fr)}
 .wheel .sep{text-align:center;font-size:28px;font-weight:800}
 .wheel .band{position:absolute;left:0;right:0;top:88px;height:44px;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);pointer-events:none;border-radius:6px}
-.irow td{background:var(--head);padding:6px}
+.irow td{background:#121212;color:#f2f2f2;padding:10px 8px}
 .iwrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .iwheels{display:flex;align-items:center;gap:2px}
 .iw{height:108px;width:52px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
@@ -120,6 +120,17 @@ button:hover{border-color:var(--gold)}
 .isep{font-size:22px;font-weight:800}
 .ibtns{display:flex;flex-direction:column;gap:6px}.ibtns button{min-height:40px;min-width:84px}
 .ihint{font-size:11px;color:var(--mute);margin-top:2px}
+th,td{vertical-align:middle!important}
+.logt{table-layout:fixed}
+.logt td,.logt th{padding:8px 6px;line-height:1.3}
+.logt col.ct{width:78px}.logt col.cy{width:84px}.logt col.ca{width:70px}.logt col.cd{width:auto}
+.logt td:last-child,.logh td:last-child{text-align:center}
+.logh td,.logh th{padding:8px 6px;line-height:1.3}
+.irow .iw div{color:#6f6f6f}.irow .iw div.on{color:#fff}
+.irow .isep{color:#fff}.irow .ihint{color:#8a8a8a;text-align:center}
+.irow .iwrap{justify-content:center}
+.irow .ibtns [data-isave]{background:#c9a063;color:#111;border-color:#c9a063}
+.irow .ibtns [data-icancel]{background:transparent;color:#f2f2f2;border-color:#444}
 .ribbon{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:1px solid var(--grid);border-right:0}
 .ribbon button{border:0;border-right:1px solid var(--grid);border-radius:0;font-size:13px;line-height:1.2}
 .ribbon button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;min-height:74px}.ico{position:relative;width:30px;height:30px;display:block}.ico>svg:first-child{width:30px;height:30px;display:block}.ico .bd{position:absolute;right:-7px;bottom:-3px;width:15px;height:15px;filter:drop-shadow(0 0 1px var(--bg))}.lb{font-size:12px;line-height:1.15}
@@ -247,7 +258,7 @@ tr.isdone td:nth-child(3){color:var(--mute)}
   <table><thead><tr><th>Item</th><th class="n">Due</th><th class="n">Days</th><th class="n">Est. $</th><th class="c"></th></tr></thead><tbody id="upcoming"></tbody></table>
   <p class="note" id="vNote"></p>
   <h2 id="logsH">Today's logs</h2>
-  <table><thead><tr><th>Time</th><th>Type</th><th>Details</th><th class="c"></th></tr></thead><tbody id="todayList"></tbody></table>
+  <table class="logt"><colgroup><col class="ct"><col class="cy"><col class="cd"><col class="ca"></colgroup><thead><tr><th>Time</th><th>Type</th><th>Details</th><th class="c"></th></tr></thead><tbody id="todayList"></tbody></table>
   <button type="button" id="moreLogs" class="morebtn" hidden></button>
 </section>
 
@@ -273,7 +284,7 @@ tr.isdone td:nth-child(3){color:var(--mute)}
 <section id="s-history" hidden>
   <div class="bar"><button type="button" id="bkBtn" class="dark">Backup</button><label class="restore"><span>Restore</span><input type="file" id="rsIn" accept="application/json,.json" hidden></label><span class="note" id="bkNote">Data is saved on this phone only. Back up now and then.</span></div>
   <div class="bar"><label for="filt"><b>Filter</b></label><select id="filt"></select><span class="note" id="histMore"></span></div>
-  <table><thead><tr><th class="rn"></th><th>Date</th><th>Type</th><th>Details</th><th class="c"></th></tr></thead><tbody id="hist"></tbody></table>
+  <table class="logh"><thead><tr><th class="rn"></th><th style="width:92px">Date</th><th style="width:84px">Type</th><th>Details</th><th class="c" style="width:70px"></th></tr></thead><tbody id="hist"></tbody></table>
 </section>
 
 <section id="s-spend" hidden>
