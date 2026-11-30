@@ -155,8 +155,12 @@ th,td{vertical-align:middle!important}
 #todayList tr[data-id],#hist tr[data-id]{touch-action:pan-y}
 #todayList tr[data-id] td,#hist tr[data-id] td{transition:transform .18s ease}
 tr.swiping td{transition:none!important}
-.swact{position:absolute;z-index:15;display:flex}
-.swact button{border:0;border-radius:0;min-height:0;height:100%;width:72px;font-weight:700;font-size:14px}
+.swact{position:absolute;z-index:1;display:flex}
+.swact button{border:0;border-radius:0;min-height:0;height:100%;flex:1;font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.swact svg{width:20px;height:20px}
+.logt,.logh{position:relative;z-index:2}
+.logt,.logh,.logt tbody,.logh tbody,.logt thead,.logh thead,.logt tr,.logh tr{pointer-events:none}.logt td,.logh td,.logt th,.logh th{pointer-events:auto}
+#todayList tr[data-id] td,#hist tr[data-id] td{background:var(--bg)}
 .swact .se{background:var(--gold);color:#111}.swact .sd{background:#b3261e;color:#fff}
 .swhint{margin:0 0 6px;font-size:12px}
 .logt,.logh{clip-path:inset(0)}
@@ -786,24 +790,26 @@ async function stats(){
   $('#stUpd').textContent='As of '+fmtD(todayStr())+' '+fmtT(localISO(new Date()));
 }
 
-/* ===== swipe a log row left for Edit / Delete ===== */
-let SW=null,SWopen=null;
+/* ===== swipe a log row left for Edit / Delete (Gmail style: row slides, actions revealed underneath) ===== */
+let SW=null,SWopen=null;const SWW=150;
 const rowTds=tr=>[...tr.children];
 function swShift(tr,x){rowTds(tr).forEach(td=>td.style.transform=x?'translateX('+x+'px)':'')}
-function swClose(){if(!SWopen)return;swShift(SWopen.tr,0);SWopen.el.remove();SWopen=null}
-function swOpen(tr){swClose();const id=tr.dataset.id,r=tr.getBoundingClientRect(),el=document.createElement('div');el.className='swact';
-  el.style.cssText='left:'+(r.right+scrollX-144)+'px;top:'+(r.top+scrollY)+'px;height:'+r.height+'px';
-  el.innerHTML='<button type="button" class="se" data-swe="'+esc(id)+'">Edit</button><button type="button" class="sd" data-swd="'+esc(id)+'">Delete</button>';
-  document.body.appendChild(el);swShift(tr,-144);SWopen={tr,el}}
+function swLayer(tr){const id=tr.dataset.id,r=tr.getBoundingClientRect(),el=document.createElement('div');el.className='swact';
+  el.style.cssText='left:'+(r.right+scrollX-SWW)+'px;top:'+(r.top+scrollY)+'px;height:'+r.height+'px;width:'+SWW+'px';
+  el.innerHTML='<button type="button" class="se" data-swe="'+esc(id)+'"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Edit</button><button type="button" class="sd" data-swd="'+esc(id)+'"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Delete</button>';
+  document.body.appendChild(el);return el}
+function swClose(){if(!SWopen)return;const o=SWopen;SWopen=null;swShift(o.tr,0);setTimeout(()=>o.el.remove(),200)}
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.swact'))return;const tr=e.target.closest('#todayList tr[data-id],#hist tr[data-id]');
-  if(SWopen&&(!tr||tr!==SWopen.tr)){swClose()}if(!tr||e.target.closest('.irow'))return;SW={tr,x:e.clientX,y:e.clientY,mode:null,dx:0,base:SWopen&&SWopen.tr===tr?-144:0}});
+  if(SWopen&&(!tr||tr!==SWopen.tr))swClose();if(!tr||e.target.closest('.irow'))return;
+  SW={tr,x:e.clientX,y:e.clientY,mode:null,dx:0,base:SWopen&&SWopen.tr===tr?-SWW:0}});
 document.addEventListener('pointermove',e=>{if(!SW)return;const dx=e.clientX-SW.x,dy=e.clientY-SW.y;
-  if(!SW.mode){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;SW.mode=Math.abs(dx)>Math.abs(dy)?'h':'v';if(SW.mode==='h'){SW.tr.classList.add('swiping');if(SWopen&&SWopen.tr===SW.tr){SWopen.el.remove();SWopen=null}}}
-  if(SW.mode!=='h')return;SW.dx=dx;swShift(SW.tr,Math.max(-170,Math.min(0,SW.base+dx)))});
+  if(!SW.mode){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;SW.mode=Math.abs(dx)>Math.abs(dy)?'h':'v';
+    if(SW.mode==='h'){SW.tr.classList.add('swiping');if(!(SWopen&&SWopen.tr===SW.tr)){SWopen={tr:SW.tr,el:swLayer(SW.tr)}}}}
+  if(SW.mode!=='h')return;SW.dx=dx;const x=Math.max(-SWW-30,Math.min(0,SW.base+dx));swShift(SW.tr,x)});
 const swEnd=()=>{if(!SW)return;const s=SW;SW=null;s.tr.classList.remove('swiping');if(s.mode!=='h')return;S.swiped=Date.now();
-  if(s.base+s.dx<-50)swOpen(s.tr);else swShift(s.tr,0)};
-document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',()=>{if(SW){swShift(SW.tr,SW.base);SW.tr.classList.remove('swiping');SW=null}});
-addEventListener('scroll',()=>{if(SWopen)swClose()},{passive:true});
+  if(s.base+s.dx<-55)swShift(s.tr,-SWW);else swClose()};
+document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',()=>{if(SW){SW.tr.classList.remove('swiping');if(SW.mode==='h')swClose();SW=null}});
+addEventListener('scroll',()=>{if(SWopen&&!SW)swClose()},{passive:true});
 document.addEventListener('click',async e=>{
   if(S.swiped&&Date.now()-S.swiped<350&&e.target.closest('#todayList,#hist')){e.stopPropagation();e.preventDefault();return}
   const ed=e.target.closest('[data-swe]');if(ed){const it=S.entries.find(x=>x.id===ed.dataset.swe);swClose();if(it)editSheet(it);return}
