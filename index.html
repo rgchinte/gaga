@@ -534,10 +534,10 @@ $('#styleSel').addEventListener('change',e=>applyStyle(e.target.value));
 const POP={good:{t:'Good dog! What did she do?',o:[['pee|right','Pee in the right spot','gd','ok'],['poop|right','Poop in the right spot','gd','ok'],['behave|obeys','Obeyed (sit / come)','gd wide','paw']]},
  naughty:{t:'Naughty dog — what happened?',o:[['pee|accident','Pee oops','nd','no'],['poop|accident','Poop oops','nd','no'],['behave|barking','Barking','nd','bark'],['behave|bite','Biting','nd','no'],['behave|disobey','Disobeyed','nd wide','no']]}};
 const WHY={'pee|right':'peed in the right spot','poop|right':'pooped in the right spot','behave|obeys':'obeyed'};
-const sheet=(title,body)=>{$('#shT').textContent=title;$('#shB').innerHTML=body;$('#ov').hidden=false;const i=$('#shB input');if(i){i.focus();i.select()}};
+const sheet=(title,body)=>{$('#shT').textContent=title;$('#shB').innerHTML=body;$('#ov').hidden=false;const i=$('#shB [autofocus]');if(i){i.focus();try{i.select()}catch(_){}}};
 const closeSheet=()=>{$('#ov').hidden=true;$('#shB').innerHTML=''};
 const ic=n=>'<svg class="qi"><use href="#i-'+n+'"/></svg>';
-function treatForm(def){sheet('Treat — add a note',`<form id="trF"><label for="trN" class="note">Note (type to replace)</label><input id="trN" name="n" value="${esc(def)}" autocomplete="off"><div class="opts"><button class="t">Save treat</button><button type="button" data-close>Cancel</button></div></form>`)}
+function treatForm(def){sheet('Treat — add a note',`<form id="trF"><label for="trN" class="note">Note (type to replace)</label><input id="trN" autofocus name="n" value="${esc(def)}" autocomplete="off"><div class="opts"><button class="t">Save treat</button><button type="button" data-close>Cancel</button></div></form>`)}
 async function logRec(rec){return save('entries',uid(),rec)}
 document.addEventListener('click',async e=>{
   const p=e.target.closest('[data-pop]');
