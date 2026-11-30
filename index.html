@@ -141,6 +141,10 @@ th,td{vertical-align:middle!important}
 .wtype{width:64px;height:108px;font-size:26px!important;font-weight:800;text-align:center;background:#000!important;color:#fff!important;border:1px solid var(--gold)!important;border-radius:8px;margin:0!important;padding:0!important;-moz-appearance:textfield}
 .wtype::-webkit-outer-spin-button,.wtype::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .iw div[data-i]{cursor:pointer}
+.efields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.efields .full{grid-column:1/-1}
+.efields select{width:100%;min-height:46px;margin-bottom:10px;font-size:16px;border:1px solid var(--grid);border-radius:4px;background:var(--bg);color:inherit;padding:4px 8px}
+.lognav{display:flex;align-items:center;gap:6px;margin:16px 0 6px}.lognav h2{margin:0;flex:1;text-align:center;font-size:15px}
+.lognav button{min-height:38px;min-width:42px;font-size:18px;padding:2px 10px}.lognav #lToday{font-size:13px}
 .ribbon{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:1px solid var(--grid);border-right:0}
 .ribbon button{border:0;border-right:1px solid var(--grid);border-radius:0;font-size:13px;line-height:1.2}
 .ribbon button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;min-height:74px}.ico{position:relative;width:30px;height:30px;display:block}.ico>svg:first-child{width:30px;height:30px;display:block}.ico .bd{position:absolute;right:-7px;bottom:-3px;width:15px;height:15px;filter:drop-shadow(0 0 1px var(--bg))}.lb{font-size:12px;line-height:1.15}
@@ -267,7 +271,7 @@ tr.isdone td:nth-child(3){color:var(--mute)}
   <div class="hhead"><h2>Vaccines &amp; health</h2><span id="vStat" class="pill"></span></div>
   <table><thead><tr><th>Item</th><th class="n">Due</th><th class="n">Days</th><th class="n">Est. $</th><th class="c"></th></tr></thead><tbody id="upcoming"></tbody></table>
   <p class="note" id="vNote"></p>
-  <h2 id="logsH">Today's logs</h2>
+  <div class="lognav"><button type="button" data-lday="-1" aria-label="Previous day">‹</button><h2 id="logsH">Today's logs</h2><button type="button" data-lday="1" id="lNext" aria-label="Next day">›</button><button type="button" data-lday="0" id="lToday" class="dark">Today</button></div>
   <table class="logt"><colgroup><col class="ct"><col class="cy"><col class="cd"><col class="ca"></colgroup><thead><tr><th>Time</th><th>Type</th><th>Details</th><th class="c"></th></tr></thead><tbody id="todayList"></tbody></table>
   <button type="button" id="moreLogs" class="morebtn" hidden></button>
 </section>
@@ -435,7 +439,7 @@ function today(){
   const dd=new Date(S.day+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
   $('#todayLbl').textContent=(isT?'Today · ':S.day===addDays(t,-1)?'Yesterday · ':'')+dd;
   $('#dNext').disabled=isT;$('#dToday').hidden=isT;$('#qlog').hidden=!isT;$('#pastNote').hidden=isT;
-  $('#logsH').textContent=isT?"Today's logs":'Logs · '+dd;
+  $('#logsH').textContent=isT?"Today's logs":'Logs · '+dd;$('#lNext').disabled=isT;$('#lToday').hidden=isT;
   const e=S.entries.filter(x=>day(x.at)===S.day).sort((a,b)=>a.at<b.at?1:-1);
   meter(e);week();food(e);ptimer();
   const p=e.filter(x=>x.t==='potty'),ok=p.filter(x=>x.where!=='accident').length,meals=e.filter(x=>x.t==='meal');
@@ -626,8 +630,9 @@ function timeBlock(at){const d=day(at)||todayStr(),t=String(at||'').slice(11,16)
    +'<input type="hidden" id="edT" name="t" value="'+esc(t)+'"></div>'}
 function initEditWheels(){const t=$('#edT');if(!t)return;const[hh,mm]=t.value.split(':').map(Number);wInit($('#edW'),hh,mm,readEdit)}
 function readEdit(){const w=$('#edW');if(w)$('#edT').value=wRead(w)}
-function fieldHTML(t,it){const f=FORMS[t]||[['note','Note','text']];return f.map(([n,l,ty,o])=>{const v=it[n]!=null?it[n]:(typeof o==='string'?o:'');
-  return '<label class="f" for="ef_'+n+'">'+l+'</label>'+(ty==='select'?'<select id="ef_'+n+'" name="'+n+'" style="width:100%;min-height:44px;margin-bottom:10px">'+o.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join('')+'</select>':'<input id="ef_'+n+'" name="'+n+'" type="'+(ty==='number'?'number" step="any" inputmode="decimal':'text')+'" value="'+esc(v)+'" autocomplete="off">')}).join('')}
+function fieldHTML(t,it){const f=FORMS[t]||[['note','Note','text']];return '<div class="efields">'+f.map(([n,l,ty,o])=>{const v=it[n]!=null?it[n]:(typeof o==='string'?o:'');
+  if(ty==='select'){const opts=o.includes(v)||v===''?o:[v,...o];return '<div><label class="f" for="ef_'+n+'">'+l+'</label><select id="ef_'+n+'" name="'+n+'">'+opts.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>'}
+  return '<div class="full"><label class="f" for="ef_'+n+'">'+l+'</label><input id="ef_'+n+'" name="'+n+'" type="'+(ty==='number'?'number" step="any" inputmode="decimal':'text')+'" value="'+esc(v)+'" autocomplete="off"></div>'}).join('')+'</div>'}
 function editSheet(it){S.editIt=it;sheet('Edit '+(LABEL[it.t]||it.t).toLowerCase(),'<form id="edF">'+timeBlock(it.at)+fieldHTML(it.t,it)+'<div class="opts3"><button class="t">Save</button><button type="button" data-close>Cancel</button><button type="button" class="xdel" data-edel>Delete</button></div></form>');initEditWheels()}
 const readAt=f=>(f.d.value||todayStr())+'T'+(f.t.value||'00:00');
 /* meal popup */
@@ -726,6 +731,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-edel
   const it=S.editIt;if(!it)return;if(it.pid)idbDel(it.pid);try{await S.db.collection('entries').doc(it.id).delete();setStatus('Log deleted')}catch(_){setStatus('Could not delete')}
   S.editIt=null;if(S.inline===it.id)S.inline=null;closeSheet()});
 
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lday]');if(!b)return;const n=+b.dataset.lday;go(n===0?todayStr():addDays(S.day,n))});
 const h=location.hash.slice(1);if(TABS[h])S.tab=h;
 tabs();form();render();
 const SEED={"entries": {"ex1": {"amount": 200, "at": "2026-11-30T11:14", "cat": "care & vet", "item": "Care + first vaccine", "note": "Part of $268 ABA transfer to Sok Ngoeun", "shop": "House of Hounds (Will)", "t": "expense"}, "ex2": {"amount": 8, "at": "2026-11-30T11:14", "cat": "supplies", "item": "Leash", "shop": "House of Hounds (Will)", "t": "expense"}, "ex3": {"amount": 10, "at": "2026-11-30T11:14", "cat": "supplies", "item": "Other accessories", "shop": "House of Hounds (Will)", "t": "expense"}, "ex4": {"amount": 50, "at": "2026-11-30T11:14", "cat": "donation", "item": "Donation for rescued dogs", "shop": "House of Hounds (Will)", "t": "expense"}, "ex5": {"amount": 14.2, "at": "2026-11-30T13:55", "cat": "supplies", "item": "Towels and supplies", "shop": "Good So Ta Khmau 2", "t": "expense"}, "ex6": {"amount": 3, "at": "2026-11-30T14:29", "cat": "food", "item": "Puppy food 500 g (under 1 year)", "note": "Approx. — receipt total $24.15 included non-dog items", "shop": "Lucky, K-Mall Prek Thnoat", "t": "expense"}, "ex7": {"amount": 15, "at": "2026-11-30T15:34", "cat": "training", "item": "Go Here puppy training spray 650 ml", "shop": "Navetco (Chheang Mom)", "t": "expense"}, "ex8": {"amount": 8, "at": "2026-11-30T15:34", "cat": "training", "item": "Pet training pads 60×60 cm, 40 pcs", "shop": "Navetco (Chheang Mom)", "t": "expense"}, "m1": {"at": "2026-11-30T16:30", "ate": "all", "food": "Puppy kibble", "note": "Plate 1", "t": "meal"}, "m2": {"at": "2026-11-30T17:30", "ate": "all", "food": "Puppy kibble", "note": "Plate 2", "t": "meal"}, "m3": {"at": "2026-11-30T18:30", "ate": "all", "food": "Puppy kibble", "note": "Plate 3", "t": "meal"}, "p1": {"at": "2026-11-30T20:00", "kind": "poop", "t": "potty", "where": "pad"}, "p2": {"at": "2026-11-30T20:00", "kind": "pee", "t": "potty", "where": "accident"}, "p3": {"at": "2026-11-30T20:08", "kind": "poop", "t": "potty", "where": "accident"}, "t1": {"at": "2026-11-30T21:19", "note": "Good girl", "t": "treat"}, "t2": {"at": "2026-11-30T21:19", "note": "Good girl — Test", "t": "treat"}, "n1": {"at": "2026-11-30T16:00", "mood": "happy", "note": "Brought home from House of Hounds, Areyksat (Annette & Will). Last pup of the litter; mum was a rescued breeder dog.", "t": "note"}, "n2": {"at": "2026-11-30T19:00", "mood": "happy", "note": "Gave too much food today (3 plates). Plan: limit portions next time.", "t": "note"}, "v1": {"at": "2026-11-23T10:00", "clinic": "Arranged by House of Hounds", "note": "1st vaccine Hipradog 7 (batch 843Z)", "t": "vet"}, "wa1": {"at": "2026-11-30T16:30", "bowls": 1, "t": "water"}, "wa2": {"at": "2026-11-30T18:30", "bowls": 1, "t": "water"}}, "care": {"c1": {"done": true, "doneOn": "2026-11-23", "due": "2026-11-23", "note": "Distemper, parainfluenza, hepatitis, parvo, leptospira. Batch 843Z", "title": "1st vaccine — Hipradog 7"}, "c3": {"cost": 0, "done": false, "due": "2026-12-10", "note": "Free with vaccine at Micro VET", "title": "Deworming"}, "c4": {"cost": 27.5, "done": false, "due": "2026-12-10", "note": "Micro VET quote, incl. rabies — confirm rabies timing", "title": "2nd vaccine (DHPPL)"}, "c5": {"cost": 20, "done": false, "due": "2026-12-31", "note": "Micro VET quote; date to confirm with vet", "title": "3rd vaccine (DHPPL)"}, "c6": {"done": false, "due": "2027-12-31", "note": "Once a year after the puppy series; price TBC", "title": "Yearly booster — Hipradog 7 + Canvac R"}}};
