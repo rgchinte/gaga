@@ -150,6 +150,8 @@ th,td{vertical-align:middle!important}
 .logt .tbtn,.logh .tbtn{min-height:30px;padding:0}
 .logt .edbtn,.logh .edbtn{min-height:32px!important;min-width:36px;padding:0 6px}
 .logh td br{display:none}.logh td .tbtn{display:block}
+.fb2{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:6px}.fb2 i{display:block;height:8px;background:var(--gold);width:0}
+#s-stats td:first-child{color:var(--mute)}#s-stats td{padding:6px 8px}
 .ribbon{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:1px solid var(--grid);border-right:0}
 .ribbon button{border:0;border-right:1px solid var(--grid);border-radius:0;font-size:13px;line-height:1.2}
 .ribbon button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;min-height:74px}.ico{position:relative;width:30px;height:30px;display:block}.ico>svg:first-child{width:30px;height:30px;display:block}.ico .bd{position:absolute;right:-7px;bottom:-3px;width:15px;height:15px;filter:drop-shadow(0 0 1px var(--bg))}.lb{font-size:12px;line-height:1.15}
@@ -312,6 +314,18 @@ tr.isdone td:nth-child(3){color:var(--mute)}
   <h2>All expenses</h2>
   <table><thead><tr><th class="rn"></th><th>Date</th><th>Item</th><th class="hm">Shop</th><th class="hm">Category</th><th class="n">USD</th></tr></thead><tbody id="spList"></tbody></table>
 </section>
+<section id="s-stats" hidden>
+  <h2>App report</h2>
+  <p class="note" id="stUpd"></p>
+  <h2>Storage on this phone</h2>
+  <table><tbody id="stStore"></tbody></table>
+  <div class="fb2"><i id="stBar"></i></div>
+  <p class="note" id="stNote"></p>
+  <h2>Gaga so far</h2>
+  <table><tbody id="stGaga"></tbody></table>
+  <h2>Logs by type</h2>
+  <table><thead><tr><th>Type</th><th class="n">Count</th><th class="n">Last 7 days</th></tr></thead><tbody id="stTypes"></tbody></table>
+</section>
 <section id="s-vets" hidden>
   <p class="note">Tap <b>Telegram</b>: the message below is copied, then the clinic's chat opens. Paste and send. Edit the message first if you like.</p>
   <textarea id="vmsg" rows="9" style="width:100%;font:inherit;font-size:16px;border:1px solid var(--grid);border-radius:3px;padding:8px;background:var(--bg);color:inherit">Hello, good day. I have a female dachshund puppy, 9 weeks old. She had her 1st vaccine (Hipradog 7) on 23 Nov 2026, and her 2nd dose is due on 10 Dec 2026.
@@ -347,7 +361,7 @@ const rows=s=>{const d=s&&s.docs?s.docs:Array.isArray(s)?s:[];return d.map(x=>({
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const todayStr=()=>day(localISO(new Date()));
 
-const TABS={today:'Today',log:'Log',health:'Health',weight:'Weight',history:'History',spend:'Spending',vets:'Vets'};
+const TABS={today:'Today',log:'Log',health:'Health',weight:'Weight',history:'History',spend:'Spending',vets:'Vets',stats:'Stats'};
 const FORMS={
  potty:[['kind','What','select',['pee','poop']],['where','Where','select',['pad','outside','accident']],['note','Note','text']],
  meal:[['grams','Amount (g)','number'],['food','Food','text','Puppy kibble'],['ate','Ate','select',['all','most','some','none']],['note','Note','text']],
@@ -383,6 +397,7 @@ function tabs(){
   $('#tabs').innerHTML=Object.entries(TABS).map(([k,v])=>'<button type="button" data-tab="'+k+'" aria-current="'+(S.tab===k)+'">'+v+'</button>').join('');
   for(const k in TABS)$('#s-'+k).hidden=S.tab!==k;
   if(S.tab==='weight')wDraw();
+  if(S.tab==='stats'&&typeof stats==='function')stats();
 }
 function facts(){
   const now=new Date(),d=Math.floor((now-BORN)/864e5),home=Math.max(0,Math.floor((now-HOME)/864e5));
@@ -737,6 +752,31 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-edel
   S.editIt=null;if(S.inline===it.id)S.inline=null;closeSheet()});
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lday]');if(!b)return;const n=+b.dataset.lday;go(n===0?todayStr():addDays(S.day,n))});
+/* ===== stats / app report ===== */
+const fmtB=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':b>=1024?Math.round(b/1024)+' KB':b+' B';
+async function stats(){
+  const row=(k,v)=>'<tr><td>'+esc(k)+'</td><td class="n"><b>'+esc(v)+'</b></td></tr>';
+  let logsB=0;try{logsB=(localStorage.getItem(LS)||'').length*2}catch(_){}
+  const ph=await idbAll(),pk=Object.keys(ph),phB=pk.reduce((a,k)=>a+(String(ph[k]).length*.75|0),0);
+  let est=null;try{est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null}catch(_){}
+  let pers=null;try{pers=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null}catch(_){}
+  const lb=settings().lastBackup,daysSince=lb?Math.floor((new Date()-new Date(lb))/864e5):null;
+  $('#stStore').innerHTML=row('Logs & settings',fmtB(logsB)+' of about 5 MB')+row('Photos',pk.length?pk.length+' · '+fmtB(phB):'None yet')+(est&&est.quota?row('Total used / available',fmtB(est.usage||0)+' / '+fmtB(est.quota)):'')+row('Last backup',lb?fmtD(lb)+' '+fmtT(lb)+(daysSince>=7?' · overdue':''):'Never')+(pers!=null?row('Protected from auto-clean',pers?'Yes':'Not guaranteed'):'');
+  const pct=Math.min(100,logsB/(5*1048576)*100);$('#stBar').style.width=Math.max(1,pct).toFixed(1)+'%';
+  $('#stNote').textContent='Logs space used: '+pct.toFixed(1)+'%. '+(daysSince==null||daysSince>=7?'Tip: tap History → Backup to save a copy.':'Backups are up to date.');
+  const E=S.entries,days=[...new Set(E.map(x=>day(x.at)))].sort(),first=days[0],n=E.length;
+  const P=E.filter(x=>x.t==='potty'),ok=P.filter(x=>x.where!=='accident').length;
+  const wk=addDays(todayStr(),-6),P7=P.filter(x=>day(x.at)>=wk),ok7=P7.filter(x=>x.where!=='accident').length;
+  const meals=E.filter(x=>x.t==='meal').length,spend=E.filter(x=>x.t==='expense').reduce((a,b)=>a+(+b.amount||0),0);
+  const sleepM=E.filter(x=>x.t==='sleep').reduce((a,b)=>a+(+b.mins||0),0);
+  let best=0,run=0;for(let d=first;d&&d<=todayStr();d=addDays(d,1)){const r=gbScore(E.filter(x=>day(x.at)===d));if(r.sc!=null&&r.sc>=.6){run++;best=Math.max(best,run)}else if(r.sc!=null)run=0}
+  const w=E.filter(x=>x.t==='weight'&&+x.kg).sort((a,b)=>a.at<b.at?-1:1);
+  $('#stGaga').innerHTML=row('Days with logs',days.length+(first?' (since '+fmtD(first)+')':''))+row('Total logs',n)+row('Potty on target — all time',P.length?Math.round(ok/P.length*100)+'% ('+ok+'/'+P.length+')':'—')+row('Potty on target — last 7 days',P7.length?Math.round(ok7/P7.length*100)+'% ('+ok7+'/'+P7.length+')':'—')+row('Best “good girl” streak (60%+)',best+' day'+(best===1?'':'s'))+row('Meals per day (avg, since home)',(meals/Math.max(1,Math.floor((new Date()-HOME)/864e5)+1)).toFixed(1))+row('Treats given',E.filter(x=>x.t==='treat').length)+row('Sleep logged',Math.floor(sleepM/60)+' h '+(sleepM%60)+' min')+row('Weight',w.length?w[w.length-1].kg+' kg'+(w.length>1?' ('+((w[w.length-1].kg-w[0].kg)>=0?'+':'')+(w[w.length-1].kg-w[0].kg).toFixed(2)+' since '+fmtD(w[0].at)+')':''):'Not logged yet')+row('Total spent',(spend?'$'+spend.toFixed(2):'$0'));
+  const types=Object.keys(LABEL).map(k=>[LABEL[k],E.filter(x=>x.t===k).length,E.filter(x=>x.t===k&&day(x.at)>=wk).length]).filter(r=>r[1]);
+  $('#stTypes').innerHTML=types.sort((a,b)=>b[1]-a[1]).map(r=>'<tr><td>'+esc(r[0])+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td></tr>').join('');
+  $('#stUpd').textContent='As of '+fmtD(todayStr())+' '+fmtT(localISO(new Date()));
+}
+
 const h=location.hash.slice(1);if(TABS[h])S.tab=h;
 tabs();form();render();
 const SEED={"entries": {"ex1": {"amount": 200, "at": "2026-11-30T11:14", "cat": "care & vet", "item": "Care + first vaccine", "note": "Part of $268 ABA transfer to Sok Ngoeun", "shop": "House of Hounds (Will)", "t": "expense"}, "ex2": {"amount": 8, "at": "2026-11-30T11:14", "cat": "supplies", "item": "Leash", "shop": "House of Hounds (Will)", "t": "expense"}, "ex3": {"amount": 10, "at": "2026-11-30T11:14", "cat": "supplies", "item": "Other accessories", "shop": "House of Hounds (Will)", "t": "expense"}, "ex4": {"amount": 50, "at": "2026-11-30T11:14", "cat": "donation", "item": "Donation for rescued dogs", "shop": "House of Hounds (Will)", "t": "expense"}, "ex5": {"amount": 14.2, "at": "2026-11-30T13:55", "cat": "supplies", "item": "Towels and supplies", "shop": "Good So Ta Khmau 2", "t": "expense"}, "ex6": {"amount": 3, "at": "2026-11-30T14:29", "cat": "food", "item": "Puppy food 500 g (under 1 year)", "note": "Approx. — receipt total $24.15 included non-dog items", "shop": "Lucky, K-Mall Prek Thnoat", "t": "expense"}, "ex7": {"amount": 15, "at": "2026-11-30T15:34", "cat": "training", "item": "Go Here puppy training spray 650 ml", "shop": "Navetco (Chheang Mom)", "t": "expense"}, "ex8": {"amount": 8, "at": "2026-11-30T15:34", "cat": "training", "item": "Pet training pads 60×60 cm, 40 pcs", "shop": "Navetco (Chheang Mom)", "t": "expense"}, "m1": {"at": "2026-11-30T16:30", "ate": "all", "food": "Puppy kibble", "note": "Plate 1", "t": "meal"}, "m2": {"at": "2026-11-30T17:30", "ate": "all", "food": "Puppy kibble", "note": "Plate 2", "t": "meal"}, "m3": {"at": "2026-11-30T18:30", "ate": "all", "food": "Puppy kibble", "note": "Plate 3", "t": "meal"}, "p1": {"at": "2026-11-30T20:00", "kind": "poop", "t": "potty", "where": "pad"}, "p2": {"at": "2026-11-30T20:00", "kind": "pee", "t": "potty", "where": "accident"}, "p3": {"at": "2026-11-30T20:08", "kind": "poop", "t": "potty", "where": "accident"}, "t1": {"at": "2026-11-30T21:19", "note": "Good girl", "t": "treat"}, "t2": {"at": "2026-11-30T21:19", "note": "Good girl — Test", "t": "treat"}, "n1": {"at": "2026-11-30T16:00", "mood": "happy", "note": "Brought home from House of Hounds, Areyksat (Annette & Will). Last pup of the litter; mum was a rescued breeder dog.", "t": "note"}, "n2": {"at": "2026-11-30T19:00", "mood": "happy", "note": "Gave too much food today (3 plates). Plan: limit portions next time.", "t": "note"}, "v1": {"at": "2026-11-23T10:00", "clinic": "Arranged by House of Hounds", "note": "1st vaccine Hipradog 7 (batch 843Z)", "t": "vet"}, "wa1": {"at": "2026-11-30T16:30", "bowls": 1, "t": "water"}, "wa2": {"at": "2026-11-30T18:30", "bowls": 1, "t": "water"}}, "care": {"c1": {"done": true, "doneOn": "2026-11-23", "due": "2026-11-23", "note": "Distemper, parainfluenza, hepatitis, parvo, leptospira. Batch 843Z", "title": "1st vaccine — Hipradog 7"}, "c3": {"cost": 0, "done": false, "due": "2026-12-10", "note": "Free with vaccine at Micro VET", "title": "Deworming"}, "c4": {"cost": 27.5, "done": false, "due": "2026-12-10", "note": "Micro VET quote, incl. rabies — confirm rabies timing", "title": "2nd vaccine (DHPPL)"}, "c5": {"cost": 20, "done": false, "due": "2026-12-31", "note": "Micro VET quote; date to confirm with vet", "title": "3rd vaccine (DHPPL)"}, "c6": {"done": false, "due": "2027-12-31", "note": "Once a year after the puppy series; price TBC", "title": "Yearly booster — Hipradog 7 + Canvac R"}}};
@@ -754,8 +794,8 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 $('#bkBtn').addEventListener('click',async()=>{
   const photos=await idbAll();const blob=new Blob([JSON.stringify({app:'gaga',v:2,saved:new Date().toISOString(),data:DB,photos},null,1)],{type:'application/json'});
   const name='gaga-backup-'+todayStr()+'.json',file=new File([blob],name,{type:'application/json'});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Gaga backup'});$('#bkNote').textContent='Backup shared.';return}}catch(e){if(e&&e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();$('#bkNote').textContent='Backup saved as '+name;
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Gaga backup'});$('#bkNote').textContent='Backup shared.';settings().lastBackup=localISO(new Date());persist();return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();$('#bkNote').textContent='Backup saved as '+name;settings().lastBackup=localISO(new Date());persist();
 });
 $('#rsIn').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
