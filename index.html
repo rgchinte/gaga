@@ -106,6 +106,7 @@ button:hover{border-color:var(--gold)}
 .wheel .col div{height:44px;line-height:44px;text-align:center;font-size:24px;scroll-snap-align:center;color:var(--mute);cursor:pointer}
 .wheel .col div.on{color:var(--ink);font-weight:800;font-size:28px}
 .wheel .pad{height:88px!important;scroll-snap-align:none!important}
+.wheel.w3{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) minmax(0,.9fr)}
 .wheel .sep{text-align:center;font-size:28px;font-weight:800}
 .wheel .band{position:absolute;left:0;right:0;top:88px;height:44px;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);pointer-events:none;border-radius:6px}
 .ribbon{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:1px solid var(--grid);border-right:0}
@@ -297,7 +298,9 @@ const pad2=n=>String(n).padStart(2,'0');
 const localISO=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes());
 const day=s=>String(s||'').slice(0,10);
 const fmtD=s=>{const d=new Date(day(s)+'T00:00');return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'})};
-const fmtT=s=>String(s||'').length>10?String(s).slice(11,16):'';
+const t24=s=>String(s||'').length>10?String(s).slice(11,16):'';
+const h12=t=>{if(!t)return '';const[a,b]=String(t).split(':').map(Number);return ((a%12)||12)+':'+pad2(b)+' '+(a<12?'AM':'PM')};
+const fmtT=s=>h12(t24(s));
 const money=n=>(+n||0).toFixed(2);
 const rows=s=>{const d=s&&s.docs?s.docs:Array.isArray(s)?s:[];return d.map(x=>({id:x.id,...(typeof x.data==='function'?x.data():(x.data&&typeof x.data==='object'?x.data:x))}))};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -473,7 +476,7 @@ function render(){facts();today();careList();weights();history();spending()}
 
 async function save(col,id,data){
   if(!S.db){setStatus('Storage not available on this browser.');return false}
-  try{await S.db.collection(col).doc(id).set(data);setStatus('Saved ✓ '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}));return true}catch(e){setStatus('Could not save: '+(e&&e.message||e));return false}
+  try{await S.db.collection(col).doc(id).set(data);setStatus('Saved ✓ '+h12(t24(localISO(new Date()))));return true}catch(e){setStatus('Could not save: '+(e&&e.message||e));return false}
 }
 let pendingDel=null;
 document.addEventListener('click',async e=>{
@@ -560,12 +563,12 @@ $('#phIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
 /* time editor */
 const minsOf=t=>{const[a,b]=String(t||'00:00').split(':');return(+a||0)*60+(+b||0)};
 const hhmm=m=>{m=((m%1440)+1440)%1440;return pad2(Math.floor(m/60))+':'+pad2(m%60)};
-function timeBlock(at){const d=day(at)||todayStr(),t=String(at||'').slice(11,16)||fmtT(localISO(new Date()));
+function timeBlock(at){const d=day(at)||todayStr(),t=String(at||'').slice(11,16)||t24(localISO(new Date()));
   return '<div class="tedit"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><div><label class="f" for="edD">Date</label><input type="date" id="edD" name="d" value="'+esc(d)+'" max="'+todayStr()+'"></div><div><label class="f" for="edT">Time (type)</label><input type="time" id="edT" name="t" value="'+esc(t)+'"></div></div>'
-   +'<label class="f" for="edR">Or drag: <b id="edRv">'+esc(t)+'</b></label><input type="range" id="edR" min="0" max="1439" step="1" value="'+minsOf(t)+'" style="width:100%;min-height:36px;padding:0;border:0;accent-color:var(--gold)">'
+   +'<label class="f" for="edR">Or drag: <b id="edRv">'+esc(h12(t))+'</b></label><input type="range" id="edR" min="0" max="1439" step="1" value="'+minsOf(t)+'" style="width:100%;min-height:36px;padding:0;border:0;accent-color:var(--gold)">'
    +'<div class="chips">'+[-60,-15,-5,5,15,60].map(n=>'<button type="button" data-nudge="'+n+'">'+(n>0?'+':'')+n+' min</button>').join('')+'</div></div>'}
-function syncTime(m){m=Math.max(0,Math.min(1439,m));$('#edT').value=hhmm(m);$('#edR').value=m;$('#edRv').textContent=hhmm(m)}
-document.addEventListener('input',e=>{if(e.target.id==='edR')syncTime(+e.target.value);if(e.target.id==='edT'&&e.target.value){$('#edR').value=minsOf(e.target.value);$('#edRv').textContent=e.target.value}});
+function syncTime(m){m=Math.max(0,Math.min(1439,m));$('#edT').value=hhmm(m);$('#edR').value=m;$('#edRv').textContent=h12(hhmm(m))}
+document.addEventListener('input',e=>{if(e.target.id==='edR')syncTime(+e.target.value);if(e.target.id==='edT'&&e.target.value){$('#edR').value=minsOf(e.target.value);$('#edRv').textContent=h12(e.target.value)}});
 document.addEventListener('click',e=>{const n=e.target.closest('[data-nudge]');if(n){e.preventDefault();syncTime(+$('#edR').value+ +n.dataset.nudge)}});
 function fieldHTML(t,it){const f=FORMS[t]||[['note','Note','text']];return f.map(([n,l,ty,o])=>{const v=it[n]!=null?it[n]:(typeof o==='string'?o:'');
   return '<label class="f" for="ef_'+n+'">'+l+'</label>'+(ty==='select'?'<select id="ef_'+n+'" name="'+n+'" style="width:100%;min-height:44px;margin-bottom:10px">'+o.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join('')+'</select>':'<input id="ef_'+n+'" name="'+n+'" type="'+(ty==='number'?'number" step="any" inputmode="decimal':'text')+'" value="'+esc(v)+'" autocomplete="off">')}).join('')}
@@ -618,21 +621,24 @@ document.addEventListener('submit',async e=>{const f=e.target;
     closeSheet();return}
 });
 
-/* ===== time dial ===== */
-function dialSheet(it){S.dialIt=it;const t=String(it.at).slice(11,16)||'12:00',[hh,mm]=t.split(':').map(Number);
-  const col=(n,cls)=>'<div class="col" id="'+cls+'" tabindex="0" aria-label="'+(cls==='dH'?'Hours':'Minutes')+'"><div class="pad"></div>'+Array.from({length:n},(_,i)=>'<div data-v="'+i+'">'+pad2(i)+'</div>').join('')+'<div class="pad"></div></div>';
-  sheet('Change time — '+(LABEL[it.t]||it.t).toLowerCase(),'<form id="dlF"><p class="note" style="margin:0 0 4px">'+esc(detail(it))+'</p><div class="wheel">'+col(24,'dH')+'<div class="sep">:</div>'+col(60,'dM')+'<div class="band"></div></div>'
+/* ===== time dial (12-hour) ===== */
+function dialSheet(it){S.dialIt=it;const t=t24(it.at)||'12:00',[hh,mm]=t.split(':').map(Number);
+  const col=(id,lbl,items)=>'<div class="col" id="'+id+'" tabindex="0" aria-label="'+lbl+'"><div class="pad"></div>'+items.map((x,i)=>'<div data-v="'+i+'">'+x+'</div>').join('')+'<div class="pad"></div></div>';
+  const hrs=Array.from({length:12},(_,i)=>String(i||12)),mins=Array.from({length:60},(_,i)=>pad2(i));
+  sheet('Change time — '+(LABEL[it.t]||it.t).toLowerCase(),'<form id="dlF"><p class="note" style="margin:0 0 4px">'+esc(detail(it))+'</p><div class="wheel w3">'+col('dH','Hour',hrs)+'<div class="sep">:</div>'+col('dM','Minutes',mins)+col('dA','AM or PM',['AM','PM'])+'<div class="band"></div></div>'
    +'<div class="chips">'+[-15,-5,5,15].map(n=>'<button type="button" data-dn="'+n+'">'+(n>0?'+':'')+n+' min</button>').join('')+'<button type="button" data-dnow>Now</button></div>'
    +'<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><div><label class="f" for="dlD">Date</label><input type="date" id="dlD" name="d" value="'+esc(day(it.at))+'" max="'+todayStr()+'"></div><div><label class="f" for="dlT">Or type</label><input type="time" id="dlT" name="t" value="'+esc(t)+'"></div></div>'
    +'<div class="opts"><button class="t">Save time</button><button type="button" data-close>Cancel</button></div></form>');
   setWheel(hh,mm,false);
-  for(const id of ['dH','dM']){const c=$('#'+id);let tm;c.addEventListener('scroll',()=>{clearTimeout(tm);mark(c);tm=setTimeout(()=>{mark(c);fromWheel()},90)},{passive:true});
+  for(const id of ['dH','dM','dA']){const c=$('#'+id);let tm;c.addEventListener('scroll',()=>{clearTimeout(tm);mark(c);tm=setTimeout(()=>{mark(c);fromWheel()},90)},{passive:true});
     c.addEventListener('click',e=>{const d=e.target.closest('[data-v]');if(d)c.scrollTo({top:+d.dataset.v*44,behavior:'smooth'})});
     c.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();c.scrollBy({top:e.key==='ArrowUp'?-44:44,behavior:'smooth'})}})}
 }
 function mark(c){const i=Math.round(c.scrollTop/44);c.querySelectorAll('[data-v]').forEach(d=>d.classList.toggle('on',+d.dataset.v===i))}
-function setWheel(h,m,smooth){const b=smooth?'smooth':'instant';$('#dH').scrollTo({top:h*44,behavior:b});$('#dM').scrollTo({top:m*44,behavior:b});setTimeout(()=>{mark($('#dH'));mark($('#dM'))},smooth?350:0);$('#dlT').value=pad2(h)+':'+pad2(m)}
-function fromWheel(){const h=Math.min(23,Math.max(0,Math.round($('#dH').scrollTop/44))),m=Math.min(59,Math.max(0,Math.round($('#dM').scrollTop/44)));$('#dlT').value=pad2(h)+':'+pad2(m)}
+function setWheel(h,m,smooth){const b=smooth?'smooth':'instant';$('#dH').scrollTo({top:(h%12)*44,behavior:b});$('#dM').scrollTo({top:m*44,behavior:b});$('#dA').scrollTo({top:(h>=12?1:0)*44,behavior:b});
+  setTimeout(()=>{mark($('#dH'));mark($('#dM'));mark($('#dA'))},smooth?350:0);$('#dlT').value=pad2(h)+':'+pad2(m)}
+function fromWheel(){const i=x=>Math.round($(x).scrollTop/44),hi=Math.min(11,Math.max(0,i('#dH'))),m=Math.min(59,Math.max(0,i('#dM'))),pm=i('#dA')>=1;
+  $('#dlT').value=pad2(hi+(pm?12:0))+':'+pad2(m)}
 document.addEventListener('input',e=>{if(e.target.id==='dlT'&&e.target.value){const[h,m]=e.target.value.split(':').map(Number);setWheel(h,m,true)}});
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-time]');if(tb){const it=S.entries.find(x=>x.id===tb.dataset.time);if(it)dialSheet(it);return}
