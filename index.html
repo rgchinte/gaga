@@ -379,6 +379,7 @@ const FORMS={
  potty:[['kind','What','select',['pee','poop']],['where','Where','select',['pad','outside','accident']],['note','Note','text']],
  meal:[['grams','Amount (g)','number'],['food','Food','text','Puppy kibble'],['ate','Ate','select',['all','most','some','none']],['note','Note','text']],
  water:[['bowls','Bowls','number'],['note','Note','text']],
+ bath:[['note','Note','text','Bath']],
  treat:[['note','Note','text','Good girl']],
  behave:[['kind','What','select',['obeys','sit','come','barking','bite','disobey']],['note','Note','text']],
  weight:[['kg','Weight (kg)','number']],
@@ -386,7 +387,7 @@ const FORMS={
  vet:[['note','Visit / treatment','text'],['clinic','Clinic','text']],
  expense:[['item','Item','text'],['shop','Shop','text'],['amount','Amount (USD)','number'],['cat','Category','select',['care & vet','food','supplies','training','donation','other']]]
 };
-const LABEL={potty:'Potty',meal:'Meal',water:'Water',treat:'Treat',sleep:'Sleep',photo:'Photo',behave:'Behaviour',weight:'Weight',note:'Wellbeing',vet:'Vet',expense:'Expense'};
+const LABEL={bath:'Bath',potty:'Potty',meal:'Meal',water:'Water',treat:'Treat',sleep:'Sleep',photo:'Photo',behave:'Behaviour',weight:'Weight',note:'Wellbeing',vet:'Vet',expense:'Expense'};
 const setStatus=t=>$('#status').textContent=t;
 
 function detail(e){
@@ -394,6 +395,7 @@ function detail(e){
   if(e.t==='meal')return (e.grams?e.grams+' g ':'')+(e.food||'')+' · ate '+(e.ate||'')+(e.note?' · '+e.note:'');
   if(e.t==='sleep'){const m=+e.mins||0;return 'Slept '+(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min ('+fmtT(e.at)+'–'+fmtT(e.end)+')'+(e.note?' · '+e.note:'')}
   if(e.t==='photo')return e.note||'Photo';
+  if(e.t==='bath')return e.note||'Bath';
   if(e.t==='behave')return ({obeys:'Obeyed',sit:'Listened to sit',come:'Listened to come',barking:'Barking',bite:'Biting',disobey:'Disobeyed'}[e.kind]||e.kind)+(e.note?' · '+e.note:'');
   if(e.t==='treat')return e.note||e.reason||'Good girl';
   if(e.t==='water')return (e.bowls||1)+' bowl'+((e.bowls||1)==1?'':'s')+(e.note?' · '+e.note:'');
@@ -825,6 +827,17 @@ const LS='gagaDB1';
 let DB=null;try{DB=JSON.parse(localStorage.getItem(LS))}catch(_){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(DB));return true}catch(_){setStatus('Could not save on this phone (storage full or blocked).');return false}};
 if(!DB||!DB.entries){DB=JSON.parse(JSON.stringify(SEED));persist()}
+/* ===== inbox: logs Claude adds for RG; each added once, never re-added after you delete it ===== */
+const INBOX=[
+ {c:'entries',id:'ib_1201_bath',d:{t:'bath',at:'2026-12-01T14:00',note:'First shower ever!'}},
+ {c:'entries',id:'ib_1201_fall',d:{t:'note',at:'2026-12-01T18:00',mood:'unwell',note:'First accident: dropped while Rio was carrying her and hit the table. She was in pain.'}},
+ {c:'entries',id:'ib_1201_vet',d:{t:'vet',at:'2026-12-01T18:30',note:'Wife took her to the vet straight after the fall. Given an injection. Advice: monitor; if she still cannot walk properly tomorrow, bring her back.',clinic:'Vet clinic'}},
+ {c:'care',id:'ib_1202_check',d:{title:'Check after fall: walking normally?',due:'2026-12-02',done:false,note:'If she still can’t walk properly, take her back to the vet'}}
+];
+{const st=DB.settings=DB.settings||{mealsPerDay:3},done=st.inboxDone=st.inboxDone||[];let ch=false;
+ for(const x of INBOX){if(done.includes(x.id))continue;DB[x.c]=DB[x.c]||{};if(!DB[x.c][x.id])DB[x.c][x.id]=x.d;done.push(x.id);ch=true}
+ if(ch)persist()}
+
 const subs={entries:[],care:[]};
 const emit=c=>{const arr=Object.entries(DB[c]||{}).map(([id,d])=>({id,...d}));(subs[c]||[]).forEach(f=>f(arr))};
 const localDb={collection:c=>({onSnapshot:cb=>{(subs[c]=subs[c]||[]).push(cb);setTimeout(()=>emit(c),0)},doc:id=>({set:async d=>{(DB[c]=DB[c]||{})[id]=d;if(!persist())throw new Error('storage');emit(c)},delete:async()=>{if(DB[c])delete DB[c][id];persist();emit(c)}})})};
