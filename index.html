@@ -480,7 +480,7 @@ function today(){
   const p=e.filter(x=>x.t==='potty'),ok=p.filter(x=>x.where!=='accident').length,meals=e.filter(x=>x.t==='meal');
   $('#tally').innerHTML=[p.filter(x=>x.kind==='pee').length,p.filter(x=>x.kind==='poop').length,p.length?Math.round(ok/p.length*100)+'%':'—',meals.length,e.filter(x=>x.t==='water').reduce((a,b)=>a+(+b.bowls||1),0),e.filter(x=>x.t==='treat').length].map(v=>'<td>'+esc(v)+'</td>').join('');
   const shown=S.allLogs?e:e.slice(0,5);
-  $('#todayList').innerHTML=shown.map(x=>'<tr data-id="'+esc(x.id)+'"><td><button type="button" class="tbtn" data-time="'+esc(x.id)+'" aria-label="Change time">'+esc(fmtT(x.at))+'</button></td><td>'+esc(LABEL[x.t]||x.t)+'</td><td>'+esc(detail(x))+(x.t==='photo'&&x.pid?'<img class="thumb" alt="Photo of Gaga" data-pid="'+esc(x.pid)+'">':'')+'</td></tr>').join('')||'<tr><td colspan="3" class="note">Nothing logged '+(isT?'today yet':'on this day')+'.</td></tr>';
+  $('#todayList').innerHTML=shown.map(x=>'<tr data-id="'+esc(x.id)+'"><td><button type="button" class="tbtn" data-time="'+esc(x.id)+'" aria-label="Change time">'+esc(fmtT(x.at))+'</button></td><td>'+esc(LABEL[x.t]||x.t)+'</td><td>'+esc(detail(x))+(x.map&&/^https:\/\/maps\.app\.goo\.gl\//.test(x.map)?' <a href="'+esc(x.map)+'" target="_blank" rel="noopener">Map</a>':'')+(x.t==='photo'&&x.pid?'<img class="thumb" alt="Photo of Gaga" data-pid="'+esc(x.pid)+'">':'')+'</td></tr>').join('')||'<tr><td colspan="3" class="note">Nothing logged '+(isT?'today yet':'on this day')+'.</td></tr>';
   loadThumbs();addInline('#todayList',3);
   const mb=$('#moreLogs');mb.hidden=e.length<=5;mb.textContent=S.allLogs?'Show less':'Show all '+e.length+' logs';
   const tdy=t,dl=x=>Math.round((new Date(x.due+'T00:00')-new Date(tdy+'T00:00'))/864e5);
@@ -529,7 +529,7 @@ function weights(){
 function history(){
   $('#filt').innerHTML=['all',...Object.keys(LABEL)].map(k=>'<option value="'+k+'"'+(S.filter===k?' selected':'')+'>'+(k==='all'?'All types':LABEL[k])+'</option>').join('');
   const l=S.entries.filter(e=>S.filter==='all'||e.t===S.filter).sort((a,b)=>a.at<b.at?1:-1);
-  $('#hist').innerHTML=l.slice(0,100).map((e,i)=>'<tr data-id="'+esc(e.id)+'"><td class="rn">'+(i+1)+'</td><td style="white-space:nowrap">'+esc(fmtD(e.at))+'<br><button type="button" class="tbtn" data-time="'+esc(e.id)+'" aria-label="Change time">'+esc(fmtT(e.at))+'</button></td><td>'+esc(LABEL[e.t]||e.t)+'</td><td>'+esc(detail(e))+(e.t==='photo'&&e.pid?'<img class="thumb" alt="Photo of Gaga" data-pid="'+esc(e.pid)+'">':'')+'</td></tr>').join('')||'<tr><td colspan="4" class="note">Nothing logged yet.</td></tr>';addInline('#hist',4);
+  $('#hist').innerHTML=l.slice(0,100).map((e,i)=>'<tr data-id="'+esc(e.id)+'"><td class="rn">'+(i+1)+'</td><td style="white-space:nowrap">'+esc(fmtD(e.at))+'<br><button type="button" class="tbtn" data-time="'+esc(e.id)+'" aria-label="Change time">'+esc(fmtT(e.at))+'</button></td><td>'+esc(LABEL[e.t]||e.t)+'</td><td>'+esc(detail(e))+(e.map&&/^https:\/\/maps\.app\.goo\.gl\//.test(e.map)?' <a href="'+esc(e.map)+'" target="_blank" rel="noopener">Map</a>':'')+(e.t==='photo'&&e.pid?'<img class="thumb" alt="Photo of Gaga" data-pid="'+esc(e.pid)+'">':'')+'</td></tr>').join('')||'<tr><td colspan="4" class="note">Nothing logged yet.</td></tr>';addInline('#hist',4);
   $('#histMore').textContent=l.length+' entries'+(l.length>100?' (latest 100 shown)':'');
 }
 function spending(){
@@ -832,10 +832,11 @@ const INBOX=[
  {c:'entries',id:'ib_1201_bath',d:{t:'bath',at:'2026-12-01T14:00',note:'First shower ever!'}},
  {c:'entries',id:'ib_1201_fall',d:{t:'note',at:'2026-12-01T18:00',mood:'unwell',note:'First accident: dropped while Rio was carrying her and hit the table. She was in pain.'}},
  {c:'entries',id:'ib_1201_vet',d:{t:'vet',at:'2026-12-01T18:30',note:'Wife took her to the vet straight after the fall. Given an injection. Advice: monitor; if she still cannot walk properly tomorrow, bring her back.',clinic:'Vet clinic'}},
+ {c:'entries',id:'ib_1201_vet_p1',of:'ib_1201_vet',patch:{clinic:'Clinic recommended by Will',map:'https://maps.app.goo.gl/fCwN38c2EEE317sp7'}},
  {c:'care',id:'ib_1202_check',d:{title:'Check after fall: walking normally?',due:'2026-12-02',done:false,note:'If she still can’t walk properly, take her back to the vet'}}
 ];
 {const st=DB.settings=DB.settings||{mealsPerDay:3},done=st.inboxDone=st.inboxDone||[];let ch=false;
- for(const x of INBOX){if(done.includes(x.id))continue;DB[x.c]=DB[x.c]||{};if(!DB[x.c][x.id])DB[x.c][x.id]=x.d;done.push(x.id);ch=true}
+ for(const x of INBOX){if(done.includes(x.id))continue;DB[x.c]=DB[x.c]||{};if(x.patch){if(DB[x.c][x.of])Object.assign(DB[x.c][x.of],x.patch)}else if(!DB[x.c][x.id])DB[x.c][x.id]=x.d;done.push(x.id);ch=true}
  if(ch)persist()}
 
 const subs={entries:[],care:[]};
