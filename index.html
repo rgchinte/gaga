@@ -842,7 +842,7 @@ const INBOX=[
  {c:'care',id:'ib_1202_check',d:{title:'Check after fall: walking normally?',due:'2026-12-02',done:false,note:'If she still can’t walk properly, take her back to the vet'}}
 ];
 {const st=DB.settings=DB.settings||{mealsPerDay:3},done=st.inboxDone=st.inboxDone||[];let ch=false;
- for(const x of INBOX){if(done.includes(x.id))continue;DB[x.c]=DB[x.c]||{};if(x.patch){if(DB[x.c][x.of])Object.assign(DB[x.c][x.of],x.patch)}else if(!DB[x.c][x.id])DB[x.c][x.id]=x.d;done.push(x.id);ch=true}
+ for(const pass of [0,1])for(const x of INBOX){if(done.includes(x.id)||(pass===0)===!!x.patch)continue;DB[x.c]=DB[x.c]||{};if(x.patch){if(DB[x.c][x.of])Object.assign(DB[x.c][x.of],x.patch)}else if(!DB[x.c][x.id])DB[x.c][x.id]=x.d;done.push(x.id);ch=true}
  if(ch)persist()}
 
 const subs={entries:[],care:[]};
