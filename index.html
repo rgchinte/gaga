@@ -152,15 +152,15 @@ th,td{vertical-align:middle!important}
 .logh td br{display:none}.logh td .tbtn{display:block}
 .fb2{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:6px}.fb2 i{display:block;height:8px;background:var(--gold);width:0}
 #s-stats td:first-child{color:var(--mute)}#s-stats td{padding:6px 8px}
-#todayList tr[data-id],#hist tr[data-id]{touch-action:pan-y}
-#todayList tr[data-id] td,#hist tr[data-id] td{transition:transform .18s ease}
+#todayList tr[data-id],#hist tr[data-id],#meds tr[data-id]{touch-action:pan-y}
+#todayList tr[data-id] td,#hist tr[data-id] td,#meds tr[data-id] td{transition:transform .18s ease}
 tr.swiping td{transition:none!important}
 .swact{position:absolute;z-index:1;display:flex}
 .swact button{border:0;border-radius:0;min-height:0;height:100%;flex:1;font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .swact svg{width:20px;height:20px}
 .logt,.logh{position:relative;z-index:2}
 .logt,.logh,.logt tbody,.logh tbody,.logt thead,.logh thead,.logt tr,.logh tr{pointer-events:none}.logt td,.logh td,.logt th,.logh th{pointer-events:auto}
-#todayList tr[data-id] td,#hist tr[data-id] td{background:var(--bg)}
+#todayList tr[data-id] td,#hist tr[data-id] td,#meds tr[data-id] td{background:var(--bg)}
 .swact .se{background:var(--gold);color:#111}.swact .sd{background:#b3261e;color:#fff}
 .swhint{margin:0 0 6px;font-size:12px}
 .logt,.logh{clip-path:inset(0)}
@@ -307,6 +307,9 @@ tr.isdone td:nth-child(3){color:var(--mute)}
   <form id="careForm"><table><thead><tr><th class="rn"></th><th class="c">Done</th><th>Item</th><th class="n">Due</th><th class="hm">Status</th></tr></thead>
   <tbody id="care"></tbody>
   <tbody><tr class="addrow"><td class="rn">+</td><td class="c"><button class="dark" style="min-height:32px;padding:2px 8px">Add</button></td><td><input name="title" required placeholder="New item…"></td><td colspan="2"><input type="date" name="due" required aria-label="Due date"></td></tr></tbody></table></form>
+  <div class="hhead"><h2>Medicines &amp; treatments</h2><button type="button" id="addMed" class="dark" style="min-height:36px;padding:2px 12px;font-size:13px">+ Add medicine</button></div>
+  <table class="logh"><thead><tr><th style="width:84px">Date</th><th>Medicine</th><th style="width:78px">Type</th></tr></thead><tbody id="meds"></tbody></table>
+  <p class="note">Swipe a medicine left to edit or delete. Every injection, tablet, drop or vaccine she gets — so any vet can see her history.</p>
 </section>
 
 <section id="s-weight" hidden>
@@ -380,6 +383,7 @@ const FORMS={
  meal:[['grams','Amount (g)','number'],['food','Food','text','Puppy kibble'],['ate','Ate','select',['all','most','some','none']],['note','Note','text']],
  water:[['bowls','Bowls','number'],['note','Note','text']],
  bath:[['note','Note','text','Bath']],
+ med:[['name','Medicine','text'],['form','Type','select',['injection','tablet','syrup','drops','cream / spray','vaccine','dewormer','flea / tick']],['dose','Dose','text'],['reason','Reason','text'],['by','Given by','text'],['note','Note','text']],
  treat:[['note','Note','text','Good girl']],
  behave:[['kind','What','select',['obeys','sit','come','barking','bite','disobey']],['note','Note','text']],
  weight:[['kg','Weight (kg)','number']],
@@ -387,7 +391,7 @@ const FORMS={
  vet:[['note','Visit / treatment','text'],['clinic','Clinic','text']],
  expense:[['item','Item','text'],['shop','Shop','text'],['amount','Amount (USD)','number'],['cat','Category','select',['care & vet','food','supplies','training','donation','other']]]
 };
-const LABEL={bath:'Bath',potty:'Potty',meal:'Meal',water:'Water',treat:'Treat',sleep:'Sleep',photo:'Photo',behave:'Behaviour',weight:'Weight',note:'Wellbeing',vet:'Vet',expense:'Expense'};
+const LABEL={med:'Medicine',bath:'Bath',potty:'Potty',meal:'Meal',water:'Water',treat:'Treat',sleep:'Sleep',photo:'Photo',behave:'Behaviour',weight:'Weight',note:'Wellbeing',vet:'Vet',expense:'Expense'};
 const setStatus=t=>$('#status').textContent=t;
 
 function detail(e){
@@ -395,6 +399,7 @@ function detail(e){
   if(e.t==='meal')return (e.grams?e.grams+' g ':'')+(e.food||'')+' · ate '+(e.ate||'')+(e.note?' · '+e.note:'');
   if(e.t==='sleep'){const m=+e.mins||0;return 'Slept '+(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min ('+fmtT(e.at)+'–'+fmtT(e.end)+')'+(e.note?' · '+e.note:'')}
   if(e.t==='photo')return e.note||'Photo';
+  if(e.t==='med')return [e.name||'Medicine',e.form,e.dose,e.reason,e.by].filter(Boolean).join(' · ')+(e.note?' · '+e.note:'');
   if(e.t==='bath')return e.note||'Bath';
   if(e.t==='behave')return ({obeys:'Obeyed',sit:'Listened to sit',come:'Listened to come',barking:'Barking',bite:'Biting',disobey:'Disobeyed'}[e.kind]||e.kind)+(e.note?' · '+e.note:'');
   if(e.t==='treat')return e.note||e.reason||'Good girl';
@@ -543,7 +548,7 @@ function spending(){
   $('#spList').innerHTML=ex.map((e,i)=>'<tr><td class="rn">'+(i+1)+'</td><td style="white-space:nowrap">'+esc(fmtD(e.at))+'</td><td>'+esc(e.item)+(e.note?'<small>'+esc(e.note)+'</small>':'')+'</td><td class="hm">'+esc(e.shop)+'</td><td class="hm">'+esc(e.cat)+'</td><td class="n">'+money(e.amount)+'</td></tr>').join('')
     +'<tr class="tot"><td class="rn"></td><td colspan="2">Total</td><td class="hm"></td><td class="hm"></td><td class="n">'+money(tot)+'</td></tr>';
 }
-function render(){facts();today();careList();weights();history();spending()}
+function render(){facts();today();careList();weights();history();spending();medsList()}
 
 async function save(col,id,data){
   if(!S.db){setStatus('Storage not available on this browser.');return false}
@@ -704,7 +709,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('submit',async e=>{const f=e.target;
   if(f.id==='edF'){e.preventDefault();const it=S.editIt;if(!it)return;readEdit();const fd=Object.fromEntries(new FormData(f));delete fd.d;delete fd.t;
     for(const k of ['grams','kg','amount','bowls','mins'])if(k in fd){if(fd[k]==='')delete fd[k];else fd[k]=+fd[k]}
-    const{id,...rest}=it,at=readAt(f),upd={...rest,...fd,at};
+    const{id:id0,...rest}=it,id=id0||uid(),at=readAt(f),upd={...rest,...fd,at};
     if(it.t==='sleep'&&it.end){const shift=new Date(at)-new Date(it.at);upd.end=localISO(new Date(new Date(it.end).getTime()+shift))}
     if(await save('entries',id,upd)){closeSheet();if(day(at)!==S.day)go(day(at))}return}
   if(f.id==='mlF'){e.preventDefault();const g=+f.g.value||undefined;await save('entries',uid(),{t:'meal',at:localISO(new Date()),food:'Puppy kibble',ate:f.ate.value,...(g?{grams:g}:{})});closeSheet();return}
@@ -801,7 +806,7 @@ function swLayer(tr){const id=tr.dataset.id,r=tr.getBoundingClientRect(),el=docu
   el.innerHTML='<button type="button" class="se" data-swe="'+esc(id)+'"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Edit</button><button type="button" class="sd" data-swd="'+esc(id)+'"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Delete</button>';
   document.body.appendChild(el);return el}
 function swClose(){if(!SWopen)return;const o=SWopen;SWopen=null;swShift(o.tr,0);setTimeout(()=>o.el.remove(),200)}
-document.addEventListener('pointerdown',e=>{if(e.target.closest('.swact'))return;const tr=e.target.closest('#todayList tr[data-id],#hist tr[data-id]');
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.swact'))return;const tr=e.target.closest('#todayList tr[data-id],#hist tr[data-id],#meds tr[data-id]');
   if(SWopen&&(!tr||tr!==SWopen.tr))swClose();if(!tr||e.target.closest('.irow'))return;
   SW={tr,x:e.clientX,y:e.clientY,mode:null,dx:0,base:SWopen&&SWopen.tr===tr?-SWW:0}});
 document.addEventListener('pointermove',e=>{if(!SW)return;const dx=e.clientX-SW.x,dy=e.clientY-SW.y;
@@ -813,12 +818,17 @@ const swEnd=()=>{if(!SW)return;const s=SW;SW=null;s.tr.classList.remove('swiping
 document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',()=>{if(SW){SW.tr.classList.remove('swiping');if(SW.mode==='h')swClose();SW=null}});
 addEventListener('scroll',()=>{if(SWopen&&!SW)swClose()},{passive:true});
 document.addEventListener('click',async e=>{
-  if(S.swiped&&Date.now()-S.swiped<350&&e.target.closest('#todayList,#hist')){e.stopPropagation();e.preventDefault();return}
+  if(S.swiped&&Date.now()-S.swiped<350&&e.target.closest('#todayList,#hist,#meds')){e.stopPropagation();e.preventDefault();return}
   const ed=e.target.closest('[data-swe]');if(ed){const it=S.entries.find(x=>x.id===ed.dataset.swe);swClose();if(it)editSheet(it);return}
   const dl=e.target.closest('[data-swd]');if(dl){if(!dl.classList.contains('sure')){dl.classList.add('sure');dl.textContent='Sure?';return}
     const it=S.entries.find(x=>x.id===dl.dataset.swd);swClose();if(!it)return;if(it.pid)idbDel(it.pid);
     try{await S.db.collection('entries').doc(it.id).delete();setStatus('Log deleted')}catch(_){setStatus('Could not delete')}}
 },true);
+
+/* ===== medicines list ===== */
+function medsList(){const el=$('#meds');if(!el)return;const m=S.entries.filter(x=>x.t==='med').sort((a,b)=>a.at<b.at?1:-1);
+  el.innerHTML=m.map(x=>'<tr data-id="'+esc(x.id)+'"><td>'+esc(fmtD(x.at))+'<span class="note" style="display:block">'+esc(fmtT(x.at))+'</span></td><td><b>'+esc(x.name||'Medicine')+'</b>'+(x.dose||x.reason||x.by?'<small>'+esc([x.dose,x.reason,x.by].filter(Boolean).join(' · '))+'</small>':'')+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</td><td>'+esc(x.form||'')+'</td></tr>').join('')||'<tr><td colspan="3" class="note">No medicines logged yet.</td></tr>'}
+document.addEventListener('click',e=>{if(e.target.closest('#addMed'))editSheet({t:'med',at:localISO(new Date()),form:'injection'})});
 
 const h=location.hash.slice(1);if(TABS[h])S.tab=h;
 tabs();form();render();
@@ -841,6 +851,8 @@ const INBOX=[
  {c:'entries',id:'ib_1201_ex1_p2',of:'ib_1201_ex1',patch:{item:'Meloxicam injection (painkiller) after fall'}},
  {c:'entries',id:'ib_1201_ex1',d:{t:'expense',at:'2026-12-01T18:30',item:'Injection after fall',shop:'Vet Care All Animal Veterinary Clinic',amount:5,cat:'care & vet',note:'Invoice #000349'}},
  {c:'entries',id:'ib_1201_ex2',d:{t:'expense',at:'2026-12-01T18:30',item:'Night service fee',shop:'Vet Care All Animal Veterinary Clinic',amount:5,cat:'care & vet',note:'Invoice #000349'}},
+ {c:'entries',id:'ib_1201_med',d:{t:'med',at:'2026-12-01T18:30',name:'Meloxiapax Inj (Meloxicam 5 mg/ml)',form:'injection',reason:'Pain after fall',by:'Vet Care All Animal clinic',note:'NSAID painkiller / anti-inflammatory, made in Vietnam. Confirmed by the vet. No other painkillers or steroids without asking a vet.'}},
+ {c:'entries',id:'ib_1123_med',d:{t:'med',at:'2026-11-23T10:00',name:'Hipradog 7 (batch 843Z)',form:'vaccine',reason:'1st puppy vaccine',by:'Arranged by House of Hounds'}},
  {c:'care',id:'ib_1202_check',d:{title:'Check after fall: walking normally?',due:'2026-12-02',done:false,note:'If she still can’t walk properly, take her back to the vet'}}
 ];
 {const st=DB.settings=DB.settings||{mealsPerDay:3},done=st.inboxDone=st.inboxDone||[];let ch=false;
