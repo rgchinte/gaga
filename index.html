@@ -43,6 +43,7 @@ h2{font-size:15px;margin:14px 0 6px;font-weight:700}
 h2:first-child{margin-top:0}
 .note{font-size:12px;color:var(--mute);margin:4px 0}
 .off{display:none!important}
+#updBar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:999;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#c9a063;color:#111;padding:10px 12px;border-radius:6px;font-weight:600;font-size:14px;box-shadow:0 4px 16px #0008}#updBar button{background:#111;color:#fff;border:0;border-radius:4px;padding:8px 14px;font:inherit;font-weight:700}
 td small.hist{color:var(--gold,#c9a46a);margin-top:2px}.vmsgbox summary{cursor:pointer;font-size:13px;padding:6px 0;list-style:none}.vmsgbox summary::-webkit-details-marker{display:none}.vmsgbox[open] summary{margin-bottom:4px}
 button,select,input{font:inherit;font-size:16px;color:inherit}
 button{min-height:40px;border:1px solid var(--grid);background:var(--bg);border-radius:3px;padding:6px 10px;cursor:pointer;font-size:14px;font-weight:600}
@@ -360,6 +361,21 @@ RG – 081 285 302</textarea>
 </main>
 
 <script>
+const APP_VER='202612100722';
+(function(){
+  let shown=false;
+  async function chk(){
+    if(shown)return;
+    try{const r=await fetch('./index.html?c='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_VER='(\d+)'/);
+      if(m&&m[1]>APP_VER){shown=true;const b=document.createElement('div');b.id='updBar';
+        b.innerHTML='<span>New version of Gaga available</span><button type="button">Refresh</button>';
+        b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+m[1]+location.hash)};
+        document.body.appendChild(b)}}catch(_){}
+  }
+  setTimeout(chk,1500);setInterval(chk,5*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+})();
+
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
