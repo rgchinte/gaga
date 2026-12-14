@@ -361,7 +361,7 @@ RG – 081 285 302</textarea>
 </main>
 
 <script>
-const APP_VER='202612141118';
+const APP_VER='202612141119';
 (function(){
   let shown=false;
   async function chk(){
@@ -404,11 +404,12 @@ const FORMS={
  treat:[['note','Note','text','Good girl']],
  behave:[['kind','What','select',['obeys','sit','come','barking','bite','disobey']],['note','Note','text']],
  weight:[['kg','Weight (kg)','number']],
+ incident:[['kind','What happened','select',['bite','scratch','fall','injury','ate something bad','other']],['who','Who / what was involved','text'],['note','Details & what you did','text']],
  note:[['mood','Mood','select',['happy','normal','quiet','unwell']],['note','What you noticed','text']],
  vet:[['note','Visit / treatment','text'],['clinic','Clinic','text']],
  expense:[['item','Item','text'],['shop','Shop','text'],['amount','Amount (USD)','number'],['cat','Category','select',['care & vet','food','supplies','training','donation','other']]]
 };
-const LABEL={med:'Medicine',bath:'Bath',potty:'Potty',meal:'Meal',water:'Water',treat:'Treat',sleep:'Sleep',photo:'Photo',behave:'Behaviour',weight:'Weight',note:'Wellbeing',vet:'Vet',expense:'Expense'};
+const LABEL={med:'Medicine',bath:'Bath',potty:'Potty',meal:'Meal',water:'Water',treat:'Treat',sleep:'Sleep',photo:'Photo',behave:'Behaviour',weight:'Weight',note:'Wellbeing',incident:'Incident',vet:'Vet',expense:'Expense'};
 const setStatus=t=>$('#status').textContent=t;
 
 function detail(e){
@@ -422,6 +423,7 @@ function detail(e){
   if(e.t==='treat')return e.note||e.reason||'Good girl';
   if(e.t==='water')return (e.bowls||1)+' bowl'+((e.bowls||1)==1?'':'s')+(e.note?' · '+e.note:'');
   if(e.t==='weight')return e.kg+' kg';
+  if(e.t==='incident')return [e.kind,e.who].filter(Boolean).join(' · ')+(e.note?' · '+e.note:'');
   if(e.t==='note')return (e.mood||'')+(e.note?' · '+e.note:'');
   if(e.t==='vet')return (e.note||'')+(e.clinic?' · '+e.clinic:'');
   if(e.t==='expense')return (e.item||'')+' · $'+money(e.amount);
@@ -708,7 +710,7 @@ function summary(){const e=S.entries.filter(x=>day(x.at)===S.day).sort((a,b)=>a.
   const dd=new Date(S.day+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const L=['Gaga — '+dd,'',r.tot?'Good girl meter: '+Math.round(r.sc*100)+'% ('+r.G+' good, '+r.Bd+' oops)':'Good girl meter: no logs yet','Potty: '+P.filter(x=>x.where!=='accident').length+' right spot, '+P.filter(x=>x.where==='accident').length+' accidents','Meals: '+meals.length+(g?' ('+g+' g)':''),'Water: '+e.filter(x=>x.t==='water').reduce((a,b)=>a+(+b.bowls||1),0)+' bowls','Treats: '+e.filter(x=>x.t==='treat').length];
   if(sl)L.push('Sleep logged: '+Math.floor(sl/60)+' h '+(sl%60)+' min');
-  const notes=e.filter(x=>x.t==='note'||x.t==='vet');if(notes.length){L.push('');notes.forEach(n=>L.push('• '+detail(n)))}
+  const notes=e.filter(x=>x.t==='note'||x.t==='vet'||x.t==='incident');if(notes.length){L.push('');notes.forEach(n=>L.push('• '+detail(n)))}
   return L.join('\n')}
 document.addEventListener('click',async e=>{
   if(e.target.closest('[data-meal]')){mealSheet();return}
@@ -886,6 +888,8 @@ const INBOX=[
  {c:'entries',id:'ib_1214_bite',d:{t:'note',at:'2026-12-14T10:00',mood:'normal',note:'Bit Rio’s finger during play (skin broken). Washed and cleaned. Micro VET advised: take Rio to Institut Pasteur for rabies shots. Gaga not yet rabies-vaccinated. Watch Gaga for 10 days.'}},
  {c:'care',id:'ib_1214_watch',d:{title:'10-day watch after bite (Rio)',due:'2026-12-24',done:false,cost:0,note:'If Gaga gets sick or acts strangely (drooling, aggression, weakness), tell Pasteur and Micro VET right away. Tap Done if she stays well.'}},
  {c:'entries',id:'ib_1214_bite2',of:'ib_1214_bite',patch:{note:'Bit Rio’s finger during play (skin broken). Washed and cleaned. Micro VET advised rabies shots for Rio. 11:20 AM: leaving to take Rio to Institut Pasteur (walk-in, no booking). Gaga not yet rabies-vaccinated. Watch Gaga for 10 days.'}},
+ {c:'entries',id:'ib_1214_inc1',of:'ib_1214_bite',patch:{t:'incident',kind:'bite',who:'Rio (son), finger, during play'}},
+ {c:'entries',id:'ib_1214_inc2',of:'ib_1201_fall',patch:{t:'incident',kind:'fall',who:'Dropped while Rio carried her, hit the table'}},
  {c:'care',id:'ib_1210_bathok',d:{title:'Bath OK again',due:'2026-12-17',done:false,cost:0,note:'Micro VET: no bath for 1 week after the 10 Dec shots'}},
  {c:'care',id:'ib_1202_check',d:{title:'Check after fall: walking normally?',due:'2026-12-02',done:false,note:'If she still can’t walk properly, take her back to the vet'}}
 ];
