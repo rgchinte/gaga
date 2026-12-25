@@ -31,7 +31,7 @@ header{background:var(--hdr,#000);color:var(--hdrink,#fff);padding:10px 0 0}.ttl
 .ttl{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .ttl h1{font-size:20px;margin:0;color:#c9a063;font-weight:700}
 .ttl span{font-size:12px;color:var(--hdrmute,#aaa)}
-.facts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--hdrline,#333);border-left:1px solid var(--hdrline,#333)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--hdrline,#333);border-left:1px solid var(--hdrline,#333)}
 .facts div{border-right:1px solid var(--hdrline,#333);border-bottom:1px solid var(--hdrline,#333);padding:5px 8px}
 .facts small{display:block;font-size:11px;color:var(--hdrmute,#999)}.facts b{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 nav{position:sticky;top:0;z-index:5;background:var(--head);border-bottom:1px solid var(--grid)}
@@ -94,6 +94,7 @@ button:hover{border-color:var(--gold)}
 .ptimer b{font-size:16px}.ptimer small{display:block;color:var(--mute);font-size:12px}
 .foodbar{display:block;width:100%;text-align:left;margin:10px 0 0;padding:8px 10px;border:1px solid var(--grid);border-radius:0;font-weight:400;font-size:13px}
 .foodbar .fb{height:8px;background:var(--grid);border-radius:4px;margin-top:5px;overflow:hidden}.foodbar .fb i{display:block;height:8px;background:var(--gold)}
+.msin{min-height:40px;border:1px solid var(--grid);border-radius:3px;background:var(--bg);padding:4px 8px}
 .pastnote{margin-top:12px;padding:8px 10px;background:var(--goldbg);border:1px solid var(--gold);font-size:13px}
 .linkbtn{border:0;background:none;padding:0;min-height:0;color:var(--gold);text-decoration:underline;font-size:13px}
 .thumb{width:44px;height:44px;object-fit:cover;border-radius:4px;display:block;margin-top:4px;cursor:pointer}
@@ -155,15 +156,15 @@ th,td{vertical-align:middle!important}
 .logh td br{display:none}.logh td .tbtn{display:block}
 .fb2{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:6px}.fb2 i{display:block;height:8px;background:var(--gold);width:0}
 #s-stats td:first-child{color:var(--mute)}#s-stats td{padding:6px 8px}
-#todayList tr[data-id],#hist tr[data-id],#meds tr[data-id]{touch-action:pan-y}
-#todayList tr[data-id] td,#hist tr[data-id] td,#meds tr[data-id] td{transition:transform .18s ease}
+#todayList tr[data-id],#hist tr[data-id],#meds tr[data-id],#ms tr[data-id]{touch-action:pan-y}
+#todayList tr[data-id] td,#hist tr[data-id] td,#meds tr[data-id] td,#ms tr[data-id] td{transition:transform .18s ease}
 tr.swiping td{transition:none!important}
 .swact{position:absolute;z-index:1;display:flex}
 .swact button{border:0;border-radius:0;min-height:0;height:100%;flex:1;font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .swact svg{width:20px;height:20px}
 .logt,.logh{position:relative;z-index:2}
 .logt,.logh,.logt tbody,.logh tbody,.logt thead,.logh thead,.logt tr,.logh tr{pointer-events:none}.logt td,.logh td,.logt th,.logh th{pointer-events:auto}
-#todayList tr[data-id] td,#hist tr[data-id] td,#meds tr[data-id] td{background:var(--bg)}
+#todayList tr[data-id] td,#hist tr[data-id] td,#meds tr[data-id] td,#ms tr[data-id] td{background:var(--bg)}
 .swact .se{background:var(--gold);color:#111}.swact .sd{background:#b3261e;color:#fff}
 .swhint{margin:0 0 6px;font-size:12px}
 .logt,.logh{clip-path:inset(0)}
@@ -193,7 +194,7 @@ tr.isdone td:nth-child(3){color:var(--mute)}
 .fig{position:relative;height:170px;border:1px solid var(--grid);margin-bottom:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .status{font-size:12px;color:var(--mute);padding:6px 0}
 .addrow input[type=date]{width:128px;font-size:14px}.addrow input{width:100%;border:0;min-height:34px;background:transparent;padding:2px 4px}
-@media(max-width:700px){.facts{grid-template-columns:repeat(3,minmax(0,1fr))}.ribbon{grid-template-columns:repeat(3,minmax(0,1fr))}.ribbon .t{grid-column:span 2}.ribbon button{border-bottom:1px solid var(--grid)}.hm{display:none}td.rn,th.rn{display:none}th,td{padding:5px 5px}.big td{font-size:16px}.big th{font-size:11px;padding:4px 1px}}
+@media(max-width:700px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.ribbon{grid-template-columns:repeat(3,minmax(0,1fr))}.ribbon .t{grid-column:span 2}.ribbon button{border-bottom:1px solid var(--grid)}.hm{display:none}td.rn,th.rn{display:none}th,td{padding:5px 5px}.big td{font-size:16px}.big th{font-size:11px;padding:4px 1px}}
 
 /* ---- STYLES ---- */
 [hidden]{display:none!important}
@@ -297,12 +298,6 @@ tr.isdone td:nth-child(3){color:var(--mute)}
   <button type="button" id="moreLogs" class="morebtn" hidden></button>
 </section>
 
-<section id="s-log" hidden>
-  <p class="note" id="editBar" hidden style="background:var(--goldbg);padding:6px 8px;border:1px solid var(--gold)">Editing an existing entry — change the time or details, then Update.</p>
-  <div class="bar"><label for="ltype"><b>Log type</b></label><select id="ltype"></select></div>
-  <form id="logForm"><table class="form"><tbody id="formRows"></tbody></table><div class="bar"><button class="dark" id="saveBtn">Save entry</button><button type="button" id="cancelEdit">Cancel</button><span class="note">Weight in kg, food in grams, money in USD.</span></div></form>
-</section>
-
 <section id="s-health" hidden>
   <p class="note">From Gaga's vet book (Hipradog 7 schedule). Tick when done; confirm future dates with the vet.</p>
   <form id="careForm"><table><thead><tr><th class="rn"></th><th class="c">Done</th><th>Item</th><th class="n">Due</th><th class="hm">Status</th></tr></thead>
@@ -315,14 +310,15 @@ tr.isdone td:nth-child(3){color:var(--mute)}
 
 <section id="s-weight" hidden>
   <p class="note" id="wLbl">Weigh weekly, same scale, before a meal. Add weights under Log.</p>
+  <div class="bar"><label for="wRange"><b>Show</b></label><select id="wRange"></select></div>
   <div class="fig"><svg id="wChart"></svg></div>
   <table><thead><tr><th class="rn"></th><th>Date</th><th class="n">kg</th><th class="n">Change</th></tr></thead><tbody id="wTable"></tbody></table>
 </section>
 
-<section id="s-history" hidden>
-  <div class="bar"><button type="button" id="bkBtn" class="dark">Backup</button><label class="restore"><span>Restore</span><input type="file" id="rsIn" accept="application/json,.json" hidden></label><span class="note" id="bkNote">Data is saved on this phone only. Back up now and then.</span></div>
-  <div class="bar"><label for="filt"><b>Filter</b></label><select id="filt"></select><span class="note" id="histMore"></span></div>
-  <table class="logh"><thead><tr><th class="rn"></th><th style="width:92px">Date</th><th style="width:84px">Type</th><th>Details</th></tr></thead><tbody id="hist"></tbody></table>
+<section id="s-milestones" hidden>
+  <p class="note">Her firsts and big moments. Add one when it happens. Swipe one left to edit or delete.</p>
+  <form id="msForm" class="bar" style="flex-wrap:nowrap"><input type="date" name="d" required aria-label="Date" class="msin" style="width:138px;flex:none"><input name="n" required placeholder="New milestone…" aria-label="Milestone" autocomplete="off" class="msin" style="flex:1"><button class="dark">Add</button></form>
+  <table class="logh"><thead><tr><th style="width:92px">Date</th><th>Milestone</th></tr></thead><tbody id="ms"></tbody></table>
 </section>
 
 <section id="s-spend" hidden>
@@ -357,11 +353,22 @@ RG – 081 285 302</textarea>
   <table><thead><tr><th class="rn"></th><th>Clinic (distance from home)</th><th class="hm">Phone</th><th class="c">Message</th></tr></thead><tbody><tr><td class="rn">★</td><td>Micro VET Cabinet, Ta Khmau<small>Gaga’s regular vet · St. 108, Ta Khmau · ~6 km · Daily 9:00–18:30 · 069 462 636 / 016 46 26 36</small><small class="hist">10 Dec: checkup, 2nd vaccine (CaniShot DHPPL), deworming, free nail trim — paid $20. Next: booster + rabies 10 Jan 2027. House visit is $10 extra, so we bring her in. Head vet (male) + 2 assistant vets.<br>Pay vet: ABA QR to PITOU MONYOUTDOM · Donation $20 to THAI VICHEARA (assistant vet), ABA 004 804 848</small></td><td class="hm" style="white-space:nowrap">069 462 636</td><td class="c" style="width:auto"><a class="tg" data-tg href="https://t.me/+85569462636" target="_blank" rel="noopener">Telegram</a></td></tr><tr><td class="rn">✚</td><td>Vet Care All Animal Veterinary Clinic<small>Emergency / night vet (fall, 1 Dec) · Will’s pick · #405 St. 61BT, Boeung Tumpun · ~9 km · 096 337 7337 · <a href="https://maps.app.goo.gl/fCwN38c2EEE317sp7" target="_blank" rel="noopener">Map</a></small><small class="hist">1 Dec: treated her after the fall. Meloxicam injection $5 + $5 night fee. Open at night. Vet speaks Khmer, little English.</small></td><td class="hm" style="white-space:nowrap">096 337 7337</td><td class="c" style="width:auto"><a class="tg" data-tg href="https://t.me/+855963377337" target="_blank" rel="noopener">Telegram</a></td></tr><tr><td class="rn">1</td><td>CamPaws Animal Clinic<small>~5 km · Daily 7:00–19:00 · 096 552 5550</small><small class="hist">No contact yet.</small></td><td class="hm" style="white-space:nowrap">096 552 5550</td><td class="c" style="width:auto"><a class="tg" data-tg href="https://t.me/+855965525550" target="_blank" rel="noopener">Telegram</a></td></tr><tr><td class="rn">3</td><td>Reaksmey Veterinary Clinic, Ta Khmau<small>~6 km · Daily 8:00–18:00 · 093 556 651</small><small class="hist">No contact yet.</small></td><td class="hm" style="white-space:nowrap">093 556 651</td><td class="c" style="width:auto"><a class="tg" data-tg href="https://t.me/+85593556651" target="_blank" rel="noopener">Telegram</a></td></tr><tr><td class="rn">4</td><td>Vet on Street 115, Ta Khmau<small>~3 km · Unknown · 081 554 424</small><small class="hist">No contact yet.</small></td><td class="hm" style="white-space:nowrap">081 554 424</td><td class="c" style="width:auto"><a class="tg" data-tg href="https://t.me/+85581554424" target="_blank" rel="noopener">Telegram</a></td></tr><tr><td class="rn">5</td><td>Animal-Mama Veterinary Hospital<small>~10 km · 9:00–19:00, book ahead · 010 500 999</small><small class="hist">No contact yet.</small></td><td class="hm" style="white-space:nowrap">010 500 999</td><td class="c" style="width:auto"><a class="tg" data-tg href="https://t.me/+85510500999" target="_blank" rel="noopener">Telegram</a></td></tr><tr><td class="rn">💉</td><td>Medivet Co., Ltd — vaccine supplier<small>Not a clinic · #323, Sangkat Tuek Thla, Khan Sen Sok · 012 53 53 70 / 093 53 53 70 / 066 53 53 70</small><small class="hist">Imports Hipradog &amp; Canvac (Dyntec, Czech) vaccines and printed Gaga’s vet book. Ask them which clinics stock a vaccine.</small></td><td class="hm" style="white-space:nowrap">012 53 53 70</td><td class="c" style="width:auto"><a class="tg" data-tg data-nomsg href="https://t.me/+85512535370" target="_blank" rel="noopener">Telegram</a></td></tr><tr><td class="rn">🩺</td><td>Institut Pasteur du Cambodge — Rabies Prevention Center (for people)<small>Not a vet · 5 Preah Monivong Blvd (St 93) · Walk-in, Mon–Fri 7:00 AM–5:00 PM · +855 99 346 144</small><small class="hist">14 Dec: Rio got 1st rabies dose (VERORAB, $20) after Gaga’s play bite. 2nd dose 17 Dec, 8–10 AM.</small></td><td class="hm" style="white-space:nowrap">099 346 144</td><td class="c" style="width:auto"><a class="tg" href="tel:+85599346144">Call</a></td></tr></tbody></table>
   <p class="note">If a chat doesn't open, the clinic may not use Telegram with that number — call the phone number instead.</p>
 </section>
+<section id="s-log" hidden>
+  <h2>New entry</h2>
+  <p class="note" id="editBar" hidden style="background:var(--goldbg);padding:6px 8px;border:1px solid var(--gold)">Editing an existing entry — change the time or details, then Update.</p>
+  <div class="bar"><label for="ltype"><b>Log type</b></label><select id="ltype"></select></div>
+  <form id="logForm"><table class="form"><tbody id="formRows"></tbody></table><div class="bar"><button class="dark" id="saveBtn">Save entry</button><button type="button" id="cancelEdit">Cancel</button><span class="note">Weight in kg, food in grams, money in USD.</span></div></form>
+  <div class="status"></div>
+  <h2>All entries</h2>
+  <div class="bar"><button type="button" id="bkBtn" class="dark">Backup</button><label class="restore"><span>Restore</span><input type="file" id="rsIn" accept="application/json,.json" hidden></label><span class="note" id="bkNote">Data is saved on this phone only. Back up now and then.</span></div>
+  <div class="bar"><label for="filt"><b>Filter</b></label><select id="filt"></select><span class="note" id="histMore"></span></div>
+  <table class="logh"><thead><tr><th class="rn"></th><th style="width:92px">Date</th><th style="width:84px">Type</th><th>Details</th></tr></thead><tbody id="hist"></tbody></table>
+</section>
   <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="shh"><b id="shT"></b><button type="button" class="shx" id="shX" aria-label="Close">✕</button></div><div id="shB"></div></div></div>
 </main>
 
 <script>
-const APP_VER='202612211654';
+const APP_VER='202612251400';
 (function(){
   let shown=false;
   async function chk(){
@@ -393,8 +400,14 @@ const money=n=>(+n||0).toFixed(2);
 const rows=s=>{const d=s&&s.docs?s.docs:Array.isArray(s)?s:[];return d.map(x=>({id:x.id,...(typeof x.data==='function'?x.data():(x.data&&typeof x.data==='object'?x.data:x))}))};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const todayStr=()=>day(localISO(new Date()));
+/* age in months + weeks + days, never in weeks alone */
+const bmo=k=>new Date(BORN.getFullYear(),BORN.getMonth()+k,BORN.getDate()).getTime();
+const ageMo=d=>{let m=(d.getFullYear()-BORN.getFullYear())*12+d.getMonth()-BORN.getMonth();if(d.getDate()<BORN.getDate())m--;return m};
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const ageStr=d=>{const m=ageMo(d);if(m<0)return'';const dd=Math.floor((d-bmo(m))/864e5);if(!m)return pl(dd,'day');const w=Math.floor(dd/7),x=dd%7;
+  return(m>=12?pl(Math.floor(m/12),'year')+(m%12?' '+pl(m%12,'month'):''):pl(m,'month'))+(w?' '+w+' wk':'')+(x?' '+pl(x,'day'):'')};
 
-const TABS={today:'Today',log:'Log',health:'Health',weight:'Weight',history:'History',spend:'Spending',vets:'Vets',stats:'Stats'};
+const TABS={today:'Today',health:'Vaccines &amp; meds',weight:'Weight',milestones:'Milestones',spend:'Spending',vets:'Vets',stats:'Stats',log:'Log'};
 const FORMS={
  potty:[['kind','What','select',['pee','poop']],['where','Where','select',['pad','outside','accident']],['note','Note','text']],
  meal:[['grams','Amount (g)','number'],['food','Food','text','Puppy kibble'],['ate','Ate','select',['all','most','some','none']],['note','Note','text']],
@@ -407,10 +420,11 @@ const FORMS={
  incident:[['kind','What happened','select',['bite','scratch','fall','injury','ate something bad','other']],['who','Who / what was involved','text'],['note','Details & what you did','text']],
  note:[['mood','Mood','select',['happy','normal','quiet','unwell']],['note','What you noticed','text']],
  vet:[['note','Visit / treatment','text'],['clinic','Clinic','text']],
- expense:[['item','Item','text'],['shop','Shop','text'],['amount','Amount (USD)','number'],['cat','Category','select',['care & vet','food','supplies','training','donation','other']]]
+ expense:[['item','Item','text'],['shop','Shop','text'],['amount','Amount (USD)','number'],['cat','Category','select',['care & vet','food','supplies','training','donation','other']]],
+ milestone:[['note','Milestone','text']]
 };
-const LABEL={med:'Medicine',bath:'Bath',potty:'Potty',meal:'Meal',water:'Water',treat:'Treat',sleep:'Sleep',photo:'Photo',behave:'Behaviour',weight:'Weight',note:'Wellbeing',incident:'Incident',vet:'Vet',expense:'Expense'};
-const setStatus=t=>$('#status').textContent=t;
+const LABEL={med:'Medicine',bath:'Bath',potty:'Potty',meal:'Meal',water:'Water',treat:'Treat',sleep:'Sleep',photo:'Photo',behave:'Behaviour',weight:'Weight',note:'Wellbeing',incident:'Incident',vet:'Vet',expense:'Expense',milestone:'Milestone'};
+const setStatus=t=>document.querySelectorAll('.status').forEach(n=>n.textContent=t);
 
 function detail(e){
   if(e.t==='potty')return e.kind+' · '+e.where+(e.note?' · '+e.note:'');
@@ -419,6 +433,7 @@ function detail(e){
   if(e.t==='photo')return e.note||'Photo';
   if(e.t==='med')return [e.name||'Medicine',e.form,e.dose,e.reason,e.by].filter(Boolean).join(' · ')+(e.note?' · '+e.note:'');
   if(e.t==='bath')return e.note||'Bath';
+  if(e.t==='milestone')return e.note||'Milestone';
   if(e.t==='behave')return ({obeys:'Obeyed',sit:'Listened to sit',come:'Listened to come',barking:'Barking',bite:'Biting',disobey:'Disobeyed'}[e.kind]||e.kind)+(e.note?' · '+e.note:'');
   if(e.t==='treat')return e.note||e.reason||'Good girl';
   if(e.t==='water')return (e.bowls||1)+' bowl'+((e.bowls||1)==1?'':'s')+(e.note?' · '+e.note:'');
@@ -435,13 +450,13 @@ function careStatus(x){const t=todayStr();if(x.done)return['Done '+fmtD(x.doneOn
 function tabs(){
   $('#tabs').innerHTML=Object.entries(TABS).map(([k,v])=>'<button type="button" data-tab="'+k+'" aria-current="'+(S.tab===k)+'">'+v+'</button>').join('');
   for(const k in TABS)$('#s-'+k).hidden=S.tab!==k;
+  {const n=$('#tabs'),c=n.querySelector('[aria-current=true]');if(c){const a=c.getBoundingClientRect(),b=n.getBoundingClientRect();if(a.right>b.right)n.scrollLeft+=a.right-b.right;else if(a.left<b.left)n.scrollLeft-=b.left-a.left}}
   if(S.tab==='weight')wDraw();
   if(S.tab==='stats'&&typeof stats==='function')stats();
 }
 function facts(){
-  const now=new Date(),d=Math.floor((now-BORN)/864e5),home=Math.max(0,Math.floor((now-HOME)/864e5));
   const w=S.entries.filter(e=>e.t==='weight').sort((a,b)=>a.at<b.at?1:-1)[0];
-  const f=[['Breed','Dachshund LH'],['Sex','Female'],['Born','24 Sep 2026'],['Age',Math.floor(d/7)+' wk '+(d%7)+' d'],['At home','Day '+(home+1)],['Weight',w?w.kg+' kg':'—']];
+  const f=[['Breed','Dachshund LH'],['Sex','Female'],['Born 24 Sep 2026',ageStr(new Date())],['Weight',w?w.kg+' kg':'—']];
   $('#facts').innerHTML=f.map(x=>'<div><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>').join('');
 }
 function meter(e){
@@ -533,18 +548,27 @@ function careList(){
 }
 const ws=$('#wChart');
 function wPts(){return S.entries.filter(e=>e.t==='weight'&&+e.kg).sort((a,b)=>a.at<b.at?-1:1)}
+/* graph range: a whole year of her life (y0, y1…) or one 3-month quarter (q0, q1…), counted from her birthday */
+function wRanges(){const m=Math.max(0,ageMo(new Date())),y=Math.floor(m/12),q=Math.floor(m/3),o=[];
+  for(let i=y;i>=0;i--)o.push(['y'+i,i===0?'Her first year':'Year '+(i+1)]);
+  for(let i=q;i>=0;i--)o.push(['q'+i,(i===q?'This quarter: ':'Quarter: ')+(i*3)+' to '+(i*3+3)+' months']);return o}
 function wDraw(){
-  const W=ws.clientWidth,H=ws.clientHeight;if(!W)return;const pts=wPts();
-  if(!pts.length){ws.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="currentColor" opacity=".55" font-size="13">No weights yet</text>';return}
-  const m={l:38,r:14,t:12,b:24},xs=pts.map(p=>new Date(day(p.at)).getTime()),ys=pts.map(p=>+p.kg);
-  let x0=Math.min(...xs),x1=Math.max(...xs);if(x0===x1){x0-=3*864e5;x1+=3*864e5}
-  const y0=Math.max(0,Math.min(...ys)-.3),y1=Math.max(...ys)+.3;
+  const sel=$('#wRange'),R=wRanges();if(!R.some(x=>x[0]===S.wr))S.wr=R[0][0];
+  sel.innerHTML=R.map(x=>'<option value="'+x[0]+'"'+(x[0]===S.wr?' selected':'')+'>'+x[1]+'</option>').join('');
+  const W=ws.clientWidth,H=ws.clientHeight;if(!W)return;
+  const isY=S.wr[0]==='y',n=isY?12:3,m0=+S.wr.slice(1)*n,x0=bmo(m0),x1=bmo(m0+n);
+  const T=p=>new Date(String(p.at).length>10?String(p.at).slice(0,16):day(p.at)+'T12:00').getTime(),pts=wPts().filter(p=>T(p)>=x0&&T(p)<x1);
+  const m={l:38,r:16,t:12,b:24},xs=pts.map(T),ys=pts.map(p=>+p.kg);
+  const y0=pts.length?Math.max(0,Math.min(...ys)-.3):0,y1=pts.length?Math.max(...ys)+.3:1;
   const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
-  let g='';for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3;g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="currentColor" opacity=".13"/><text x="'+(m.l-5)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">'+v.toFixed(1)+'</text>'}
-  const lb=[0,pts.length-1];
-  ws.innerHTML=g+'<path d="'+pts.map((p,i)=>(i?'L':'M')+X(xs[i])+' '+Y(ys[i])).join('')+'" fill="none" stroke="var(--gold)" stroke-width="2.5"/>'+pts.map((p,i)=>'<circle cx="'+X(xs[i])+'" cy="'+Y(ys[i])+'" r="4" fill="var(--gold)"/>').join('')
-   +[...new Set(lb)].map(i=>'<text x="'+X(xs[i])+'" y="'+(H-7)+'" text-anchor="'+(i===0&&pts.length>1?'start':i===pts.length-1&&pts.length>1?'end':'middle')+'" font-size="11" fill="currentColor" opacity=".6">'+esc(fmtD(pts[i].at))+'</text>').join('');
+  let g='';if(pts.length)for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3;g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="currentColor" opacity=".13"/><text x="'+(m.l-5)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">'+v.toFixed(1)+'</text>'}
+  const st=isY&&W<560?3:1;
+  for(let i=0;i<=n;i++){const x=X(bmo(m0+i));g+='<line x1="'+x+'" x2="'+x+'" y1="'+m.t+'" y2="'+(H-m.b)+'" stroke="currentColor" opacity=".08"/>'+(i%st?'':'<text x="'+x+'" y="'+(H-7)+'" text-anchor="'+(i===0?'start':i===n?'end':'middle')+'" font-size="11" fill="currentColor" opacity=".6">'+(m0+i)+' mo</text>')}
+  ws.innerHTML=g+(pts.length?'<path d="'+pts.map((p,i)=>(i?'L':'M')+X(xs[i])+' '+Y(ys[i])).join('')+'" fill="none" stroke="var(--gold)" stroke-width="2.5"/>'+pts.map((p,i)=>'<circle cx="'+X(xs[i])+'" cy="'+Y(ys[i])+'" r="4" fill="var(--gold)"/>').join('')
+    +[...new Set([0,pts.length-1])].map(i=>'<text x="'+X(xs[i])+'" y="'+(Y(ys[i])-9)+'" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">'+esc(ys[i])+' kg</text>').join('')
+    :'<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="currentColor" opacity=".55" font-size="13">No weights in this period</text>');
 }
+$('#wRange').addEventListener('change',e=>{S.wr=e.target.value;wDraw()});
 const ro=new ResizeObserver(wDraw);ro.observe(ws);
 function weights(){
   const pts=wPts();
@@ -568,7 +592,7 @@ function spending(){
   $('#spList').innerHTML=ex.map((e,i)=>'<tr><td class="rn">'+(i+1)+'</td><td style="white-space:nowrap">'+esc(fmtD(e.at))+'</td><td>'+esc(e.item)+(e.note?'<small>'+esc(e.note)+'</small>':'')+'</td><td class="hm">'+esc(e.shop)+'</td><td class="hm">'+esc(e.cat)+'</td><td class="n">'+money(e.amount)+'</td></tr>').join('')
     +'<tr class="tot"><td class="rn"></td><td colspan="2">Total</td><td class="hm"></td><td class="hm"></td><td class="n">'+money(tot)+'</td></tr>';
 }
-function render(){facts();today();careList();weights();history();spending();medsList()}
+function render(){facts();today();careList();weights();history();spending();medsList();milestones()}
 
 async function save(col,id,data){
   if(!S.db){setStatus('Storage not available on this browser.');return false}
@@ -626,7 +650,7 @@ $('#logForm').addEventListener('submit',async e=>{e.preventDefault();const fd=Ob
   if(S.ltype==='weight'&&!fd.kg){setStatus('Enter a weight first');return}
   if(S.ltype==='expense'&&!fd.amount){setStatus('Enter an amount first');return}
   const ed=S.editing,id=ed?ed.id:uid();
-  if(await save('entries',id,{...(ed?Object.fromEntries(Object.entries(ed).filter(([k])=>k!=='id')):{}),t:S.ltype,at,...fd})){S.editing=null;form();S.tab=ed?'history':'today';tabs()}});
+  if(await save('entries',id,{...(ed?Object.fromEntries(Object.entries(ed).filter(([k])=>k!=='id')):{}),t:S.ltype,at,...fd})){S.editing=null;form();S.tab='log';tabs()}});
 $('#care').addEventListener('change',e=>{const c=e.target.closest('[data-care]');if(!c)return;const it=S.care.find(x=>x.id===c.dataset.care);if(!it)return;
   if(c.checked){c.checked=false;doneForm(it);return}
   const {id,...rest}=it;save('care',id,{...rest,done:false,doneOn:''})});
@@ -705,12 +729,14 @@ function planSheet(){const st=settings();sheet('Feeding plan','<form id="fpF"><p
 /* vaccine done */
 function doneForm(it){S.vIt=it;sheet('Mark done: '+it.title,'<form id="vdF"><label class="f" for="vdD">Date given</label><input id="vdD" name="d" type="date" value="'+todayStr()+'" max="'+todayStr()+'"><label class="f" for="vdC">Price paid (USD)</label><input id="vdC" name="c" type="number" step="any" inputmode="decimal" value="'+esc(it.cost!=null?it.cost:'')+'"><label class="f" for="vdK">Clinic</label><input id="vdK" name="k" value="Micro VET" autocomplete="off"><label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px"><input type="checkbox" name="x" checked style="width:22px;height:22px;min-height:0;margin:0"> Add to Spending</label><div class="opts"><button class="t">Mark done</button><button type="button" data-close>Cancel</button></div></form>')}
 /* share */
-function summary(){const e=S.entries.filter(x=>day(x.at)===S.day).sort((a,b)=>a.at<b.at?-1:1),r=gbScore(e),P=e.filter(x=>x.t==='potty');
+function summary(){const e=S.entries.filter(x=>day(x.at)===S.day).sort((a,b)=>a.at<b.at?-1:1);
   const meals=e.filter(x=>x.t==='meal'),g=meals.reduce((a,b)=>a+(+b.grams||0),0),sl=e.filter(x=>x.t==='sleep').reduce((a,b)=>a+(+b.mins||0),0);
   const dd=new Date(S.day+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  const L=['Gaga — '+dd,'',r.tot?'Good girl meter: '+Math.round(r.sc*100)+'% ('+r.G+' good, '+r.Bd+' oops)':'Good girl meter: no logs yet','Potty: '+P.filter(x=>x.where!=='accident').length+' right spot, '+P.filter(x=>x.where==='accident').length+' accidents','Meals: '+meals.length+(g?' ('+g+' g)':''),'Water: '+e.filter(x=>x.t==='water').reduce((a,b)=>a+(+b.bowls||1),0)+' bowls','Treats: '+e.filter(x=>x.t==='treat').length];
+  const wa=e.filter(x=>x.t==='water').reduce((a,b)=>a+(+b.bowls||1),0),L=['Gaga — '+dd,''];
+  if(meals.length)L.push('Meals: '+meals.length+(g?' ('+g+' g)':''));if(wa)L.push('Water: '+wa+' bowl'+(wa===1?'':'s'));
   if(sl)L.push('Sleep logged: '+Math.floor(sl/60)+' h '+(sl%60)+' min');
-  const notes=e.filter(x=>x.t==='note'||x.t==='vet'||x.t==='incident');if(notes.length){L.push('');notes.forEach(n=>L.push('• '+detail(n)))}
+  const notes=e.filter(x=>['note','vet','incident','med','weight','bath','milestone'].includes(x.t));if(notes.length){if(L.length>2)L.push('');notes.forEach(n=>L.push('• '+(['med','weight','milestone'].includes(n.t)?LABEL[n.t]+': ':'')+detail(n)))}
+  if(L.length===2)L.push('Nothing logged.');
   return L.join('\n')}
 document.addEventListener('click',async e=>{
   if(e.target.closest('[data-meal]')){mealSheet();return}
@@ -803,15 +829,13 @@ async function stats(){
   const lb=settings().lastBackup,daysSince=lb?Math.floor((new Date()-new Date(lb))/864e5):null;
   $('#stStore').innerHTML=row('Logs & settings',fmtB(logsB)+' of about 5 MB')+row('Photos',pk.length?pk.length+' · '+fmtB(phB):'None yet')+(est&&est.quota?row('Total used / available',fmtB(est.usage||0)+' / '+fmtB(est.quota)):'')+row('Last backup',lb?fmtD(lb)+' '+fmtT(lb)+(daysSince>=7?' · overdue':''):'Never')+(pers!=null?row('Protected from auto-clean',pers?'Yes':'Not guaranteed'):'');
   const pct=Math.min(100,logsB/(5*1048576)*100);$('#stBar').style.width=Math.max(1,pct).toFixed(1)+'%';
-  $('#stNote').textContent='Logs space used: '+pct.toFixed(1)+'%. '+(daysSince==null||daysSince>=7?'Tip: tap History → Backup to save a copy.':'Backups are up to date.');
+  $('#stNote').textContent='Logs space used: '+pct.toFixed(1)+'%. '+(daysSince==null||daysSince>=7?'Tip: tap Log → Backup to save a copy.':'Backups are up to date.');
   const E=S.entries,days=[...new Set(E.map(x=>day(x.at)))].sort(),first=days[0],n=E.length;
-  const P=E.filter(x=>x.t==='potty'),ok=P.filter(x=>x.where!=='accident').length;
-  const wk=addDays(todayStr(),-6),P7=P.filter(x=>day(x.at)>=wk),ok7=P7.filter(x=>x.where!=='accident').length;
-  const meals=E.filter(x=>x.t==='meal').length,spend=E.filter(x=>x.t==='expense').reduce((a,b)=>a+(+b.amount||0),0);
+  const wk=addDays(todayStr(),-6);
+  const spend=E.filter(x=>x.t==='expense').reduce((a,b)=>a+(+b.amount||0),0);
   const sleepM=E.filter(x=>x.t==='sleep').reduce((a,b)=>a+(+b.mins||0),0);
-  let best=0,run=0;for(let d=first;d&&d<=todayStr();d=addDays(d,1)){const r=gbScore(E.filter(x=>day(x.at)===d));if(r.sc!=null&&r.sc>=.6){run++;best=Math.max(best,run)}else if(r.sc!=null)run=0}
   const w=E.filter(x=>x.t==='weight'&&+x.kg).sort((a,b)=>a.at<b.at?-1:1);
-  $('#stGaga').innerHTML=row('Days with logs',days.length+(first?' (since '+fmtD(first)+')':''))+row('Total logs',n)+row('Potty on target — all time',P.length?Math.round(ok/P.length*100)+'% ('+ok+'/'+P.length+')':'—')+row('Potty on target — last 7 days',P7.length?Math.round(ok7/P7.length*100)+'% ('+ok7+'/'+P7.length+')':'—')+row('Best “good girl” streak (60%+)',best+' day'+(best===1?'':'s'))+row('Meals per day (avg, since home)',(meals/Math.max(1,Math.floor((new Date()-HOME)/864e5)+1)).toFixed(1))+row('Treats given',E.filter(x=>x.t==='treat').length)+row('Sleep logged',Math.floor(sleepM/60)+' h '+(sleepM%60)+' min')+row('Weight',w.length?w[w.length-1].kg+' kg'+(w.length>1?' ('+((w[w.length-1].kg-w[0].kg)>=0?'+':'')+(w[w.length-1].kg-w[0].kg).toFixed(2)+' since '+fmtD(w[0].at)+')':''):'Not logged yet')+row('Total spent',(spend?'$'+spend.toFixed(2):'$0'));
+  $('#stGaga').innerHTML=row('Days with logs',days.length+(first?' (since '+fmtD(first)+')':''))+row('Total logs',n)+row('Sleep logged',Math.floor(sleepM/60)+' h '+(sleepM%60)+' min')+row('Weight',w.length?w[w.length-1].kg+' kg'+(w.length>1?' ('+((w[w.length-1].kg-w[0].kg)>=0?'+':'')+(w[w.length-1].kg-w[0].kg).toFixed(2)+' since '+fmtD(w[0].at)+')':''):'Not logged yet')+row('Total spent',(spend?'$'+spend.toFixed(2):'$0'));
   const types=Object.keys(LABEL).map(k=>[LABEL[k],E.filter(x=>x.t===k).length,E.filter(x=>x.t===k&&day(x.at)>=wk).length]).filter(r=>r[1]);
   $('#stTypes').innerHTML=types.sort((a,b)=>b[1]-a[1]).map(r=>'<tr><td>'+esc(r[0])+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td></tr>').join('');
   $('#stUpd').textContent='As of '+fmtD(todayStr())+' '+fmtT(localISO(new Date()));
@@ -826,7 +850,7 @@ function swLayer(tr){const id=tr.dataset.id,r=tr.getBoundingClientRect(),el=docu
   el.innerHTML='<button type="button" class="se" data-swe="'+esc(id)+'"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Edit</button><button type="button" class="sd" data-swd="'+esc(id)+'"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Delete</button>';
   document.body.appendChild(el);return el}
 function swClose(){if(!SWopen)return;const o=SWopen;SWopen=null;swShift(o.tr,0);setTimeout(()=>o.el.remove(),200)}
-document.addEventListener('pointerdown',e=>{if(e.target.closest('.swact'))return;const tr=e.target.closest('#todayList tr[data-id],#hist tr[data-id],#meds tr[data-id]');
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.swact'))return;const tr=e.target.closest('#todayList tr[data-id],#hist tr[data-id],#meds tr[data-id],#ms tr[data-id]');
   if(SWopen&&(!tr||tr!==SWopen.tr))swClose();if(!tr||e.target.closest('.irow'))return;
   SW={tr,x:e.clientX,y:e.clientY,mode:null,dx:0,base:SWopen&&SWopen.tr===tr?-SWW:0}});
 document.addEventListener('pointermove',e=>{if(!SW)return;const dx=e.clientX-SW.x,dy=e.clientY-SW.y;
@@ -838,27 +862,46 @@ const swEnd=()=>{if(!SW)return;const s=SW;SW=null;s.tr.classList.remove('swiping
 document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',()=>{if(SW){SW.tr.classList.remove('swiping');if(SW.mode==='h')swClose();SW=null}});
 addEventListener('scroll',()=>{if(SWopen&&!SW)swClose()},{passive:true});
 document.addEventListener('click',async e=>{
-  if(S.swiped&&Date.now()-S.swiped<350&&e.target.closest('#todayList,#hist,#meds')){e.stopPropagation();e.preventDefault();return}
+  if(S.swiped&&Date.now()-S.swiped<350&&e.target.closest('#todayList,#hist,#meds,#ms')){e.stopPropagation();e.preventDefault();return}
   const ed=e.target.closest('[data-swe]');if(ed){const it=S.entries.find(x=>x.id===ed.dataset.swe);swClose();if(it)editSheet(it);return}
   const dl=e.target.closest('[data-swd]');if(dl){if(!dl.classList.contains('sure')){dl.classList.add('sure');dl.textContent='Sure?';return}
     const it=S.entries.find(x=>x.id===dl.dataset.swd);swClose();if(!it)return;if(it.pid)idbDel(it.pid);
     try{await S.db.collection('entries').doc(it.id).delete();setStatus('Log deleted')}catch(_){setStatus('Could not delete')}}
 },true);
 
+/* ===== milestones ===== */
+function milestones(){const l=S.entries.filter(x=>x.t==='milestone').sort((a,b)=>a.at<b.at?-1:1);
+  $('#ms').innerHTML=l.map(x=>'<tr data-id="'+esc(x.id)+'"><td style="white-space:nowrap">'+esc(fmtD(x.at))+'</td><td><b>'+esc(detail(x))+'</b><small>'+esc(ageStr(new Date(day(x.at)+'T00:00')))+' old</small></td></tr>').join('')||'<tr><td colspan="2" class="note">No milestones yet.</td></tr>'}
+$('#msForm').elements.d.value=todayStr();$('#msForm').elements.d.max=todayStr();
+$('#msForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,n=f.elements.n.value.trim(),d=f.elements.d.value;if(!n||!d)return;
+  if(await save('entries',uid(),{t:'milestone',at:d+'T12:00',note:n})){f.reset();f.elements.d.value=todayStr()}});
+
 /* ===== medicines list ===== */
 function medsList(){const el=$('#meds');if(!el)return;const m=S.entries.filter(x=>x.t==='med').sort((a,b)=>a.at<b.at?1:-1);
   el.innerHTML=m.map(x=>'<tr data-id="'+esc(x.id)+'"><td>'+esc(fmtD(x.at))+'<span class="note" style="display:block">'+esc(fmtT(x.at))+'</span></td><td><b>'+esc(x.name||'Medicine')+'</b>'+(x.dose||x.reason||x.by?'<small>'+esc([x.dose,x.reason,x.by].filter(Boolean).join(' · '))+'</small>':'')+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</td><td>'+esc(x.form||'')+'</td></tr>').join('')||'<tr><td colspan="3" class="note">No medicines logged yet.</td></tr>'}
 document.addEventListener('click',e=>{if(e.target.closest('#addMed'))editSheet({t:'med',at:localISO(new Date()),form:'injection'})});
 
-const h=location.hash.slice(1);if(TABS[h])S.tab=h;
+const h=location.hash.slice(1).replace('history','log');if(TABS[h])S.tab=h;
 tabs();form();render();
 const SEED={"entries": {"ex1": {"amount": 200, "at": "2026-11-30T11:14", "cat": "care & vet", "item": "Care + first vaccine", "note": "Part of $268 ABA transfer to Sok Ngoeun", "shop": "House of Hounds (Will)", "t": "expense"}, "ex2": {"amount": 8, "at": "2026-11-30T11:14", "cat": "supplies", "item": "Leash", "shop": "House of Hounds (Will)", "t": "expense"}, "ex3": {"amount": 10, "at": "2026-11-30T11:14", "cat": "supplies", "item": "Other accessories", "shop": "House of Hounds (Will)", "t": "expense"}, "ex4": {"amount": 50, "at": "2026-11-30T11:14", "cat": "donation", "item": "Donation for rescued dogs", "shop": "House of Hounds (Will)", "t": "expense"}, "ex5": {"amount": 14.2, "at": "2026-11-30T13:55", "cat": "supplies", "item": "Towels and supplies", "shop": "Good So Ta Khmau 2", "t": "expense"}, "ex6": {"amount": 3, "at": "2026-11-30T14:29", "cat": "food", "item": "Puppy food 500 g (under 1 year)", "note": "Approx. — receipt total $24.15 included non-dog items", "shop": "Lucky, K-Mall Prek Thnoat", "t": "expense"}, "ex7": {"amount": 15, "at": "2026-11-30T15:34", "cat": "training", "item": "Go Here puppy training spray 650 ml", "shop": "Navetco (Chheang Mom)", "t": "expense"}, "ex8": {"amount": 8, "at": "2026-11-30T15:34", "cat": "training", "item": "Pet training pads 60×60 cm, 40 pcs", "shop": "Navetco (Chheang Mom)", "t": "expense"}, "m1": {"at": "2026-11-30T16:30", "ate": "all", "food": "Puppy kibble", "note": "Plate 1", "t": "meal"}, "m2": {"at": "2026-11-30T17:30", "ate": "all", "food": "Puppy kibble", "note": "Plate 2", "t": "meal"}, "m3": {"at": "2026-11-30T18:30", "ate": "all", "food": "Puppy kibble", "note": "Plate 3", "t": "meal"}, "p1": {"at": "2026-11-30T20:00", "kind": "poop", "t": "potty", "where": "pad"}, "p2": {"at": "2026-11-30T20:00", "kind": "pee", "t": "potty", "where": "accident"}, "p3": {"at": "2026-11-30T20:08", "kind": "poop", "t": "potty", "where": "accident"}, "t1": {"at": "2026-11-30T21:19", "note": "Good girl", "t": "treat"}, "t2": {"at": "2026-11-30T21:19", "note": "Good girl — Test", "t": "treat"}, "n1": {"at": "2026-11-30T16:00", "mood": "happy", "note": "Brought home from House of Hounds, Areyksat (Annette & Will). Last pup of the litter; mum was a rescued breeder dog.", "t": "note"}, "n2": {"at": "2026-11-30T19:00", "mood": "happy", "note": "Gave too much food today (3 plates). Plan: limit portions next time.", "t": "note"}, "v1": {"at": "2026-11-23T10:00", "clinic": "Arranged by House of Hounds", "note": "1st vaccine Hipradog 7 (batch 843Z)", "t": "vet"}, "wa1": {"at": "2026-11-30T16:30", "bowls": 1, "t": "water"}, "wa2": {"at": "2026-11-30T18:30", "bowls": 1, "t": "water"}}, "care": {"c1": {"done": true, "doneOn": "2026-11-23", "due": "2026-11-23", "note": "Distemper, parainfluenza, hepatitis, parvo, leptospira. Batch 843Z", "title": "1st vaccine — Hipradog 7"}, "c3": {"cost": 0, "done": false, "due": "2026-12-10", "note": "Free with vaccine at Micro VET", "title": "Deworming"}, "c4": {"cost": 27.5, "done": false, "due": "2026-12-10", "note": "Micro VET quote, incl. rabies — confirm rabies timing", "title": "2nd vaccine (DHPPL)"}, "c5": {"cost": 20, "done": false, "due": "2026-12-31", "note": "Micro VET quote; date to confirm with vet", "title": "3rd vaccine (DHPPL)"}, "c6": {"done": false, "due": "2027-12-31", "note": "Once a year after the puppy series; price TBC", "title": "Yearly booster — Hipradog 7 + Canvac R"}}};
 const LS='gagaDB1';
+/* one-time copy of everything saved on this phone, taken before the 25 Dec 2026 update touches it */
+try{const k='gagaDB1_before_20261225',v=localStorage.getItem(LS);if(v&&v.length<1200000&&!localStorage.getItem(k))localStorage.setItem(k,v)}catch(_){}
 let DB=null;try{DB=JSON.parse(localStorage.getItem(LS))}catch(_){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(DB));return true}catch(_){setStatus('Could not save on this phone (storage full or blocked).');return false}};
 if(!DB||!DB.entries){DB=JSON.parse(JSON.stringify(SEED));persist()}
 /* ===== inbox: logs Claude adds for RG; each added once, never re-added after you delete it ===== */
+const has=(d,t,f)=>D=>Object.values(D.entries||{}).some(x=>x.t===t&&day(x.at)===d&&(!f||f(x)));/* skip if RG already logged it himself */
 const INBOX=[
+ {c:'entries',id:'ib_1225_kg',unless:has('2026-12-25','weight'),d:{t:'weight',at:'2026-12-25T12:07',kg:3.2}},
+ {c:'entries',id:'ib_1225_tick',unless:has('2026-12-25','med',x=>/tick|flural|pinpaws/i.test((x.name||'')+(x.form||''))),d:{t:'med',at:'2026-12-25T12:14',name:'Fluralaner chew 112.5 mg (Pinpaws)',form:'flea / tick',dose:'1 tablet',reason:'First tick found',by:'Micro VET Clinic',note:'Meant to last 3 months. Next one 19 Mar 2027. The box says 12 weeks is not proven in puppies under 6 months, so ask the vet about the timing.'}},
+ {c:'entries',id:'ib_1225_watch',d:{t:'note',at:'2026-12-25T13:06',mood:'normal',note:'Walking around after the tick tablet. Watching her until 3:15 PM.'}},
+ {c:'care',id:'ib_1225_next',d:{title:'Next tick tablet',due:'2027-03-19',done:false,note:'Last one given 25 Dec 2026'}},
+ {c:'entries',id:'ib_ms_vac1',d:{t:'milestone',at:'2026-11-23T10:00',note:'First vaccine'}},
+ {c:'entries',id:'ib_ms_home',d:{t:'milestone',at:'2026-11-30T16:00',note:'Moved to our house'}},
+ {c:'entries',id:'ib_ms_vac2',d:{t:'milestone',at:'2026-12-10T10:00',note:'Second vaccine'}},
+ {c:'entries',id:'ib_ms_tick',d:{t:'milestone',at:'2026-12-25T11:43',note:'First tick found'}},
+ {c:'entries',id:'ib_ms_tab',d:{t:'milestone',at:'2026-12-25T12:14',note:'First tick tablet'}},
  {c:'entries',id:'ib_1201_bath',d:{t:'bath',at:'2026-12-01T14:00',note:'First shower ever!'}},
  {c:'entries',id:'ib_1201_fall',d:{t:'note',at:'2026-12-01T18:00',mood:'unwell',note:'First accident: dropped while Rio was carrying her and hit the table. She was in pain.'}},
  {c:'entries',id:'ib_1201_vet',d:{t:'vet',at:'2026-12-01T18:30',note:'Wife took her to the vet straight after the fall. Given an injection. Advice: monitor; if she still cannot walk properly tomorrow, bring her back.',clinic:'Vet clinic'}},
@@ -921,7 +964,7 @@ const INBOX=[
  {c:'care',id:'ib_1202_check',d:{title:'Check after fall: walking normally?',due:'2026-12-02',done:false,note:'If she still can’t walk properly, take her back to the vet'}}
 ];
 {const st=DB.settings=DB.settings||{mealsPerDay:3},done=st.inboxDone=st.inboxDone||[];let ch=false;
- for(const pass of [0,1])for(const x of INBOX){if(done.includes(x.id)||(pass===0)===!!x.patch)continue;DB[x.c]=DB[x.c]||{};if(x.patch){if(DB[x.c][x.of])Object.assign(DB[x.c][x.of],x.patch)}else if(!DB[x.c][x.id])DB[x.c][x.id]=x.d;done.push(x.id);ch=true}
+ for(const pass of [0,1])for(const x of INBOX){if(done.includes(x.id)||(pass===0)===!!x.patch)continue;DB[x.c]=DB[x.c]||{};if(x.patch){if(DB[x.c][x.of])Object.assign(DB[x.c][x.of],x.patch)}else if(!DB[x.c][x.id]&&!(x.unless&&x.unless(DB)))DB[x.c][x.id]=x.d;done.push(x.id);ch=true}
  if(ch)persist()}
 
 const subs={entries:[],care:[]};
